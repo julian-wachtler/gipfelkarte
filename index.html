@@ -339,8 +339,9 @@ const distM=(a,b,c,d)=>Math.hypot((c-a)*111320*Math.cos(b*Math.PI/180),(d-b)*110
 
 /* ---------- Zustand ---------- */
 let peaks=[],huts=[],sel=null,climbed=store.get('gk.climbed',{}),avalInfo='',srcState={};
-const DEF={hMin:500,hMax:3900,tal:-1,aval:0,snow:'any',color:'h',diff:[],only:false,unnamed:false,huts:true,d3:true,sat:false};
+const DEF={hMin:1800,hMax:3900,tal:-1,aval:0,snow:'any',color:'h',diff:[],only:false,unnamed:false,huts:true,d3:true,sat:false};
 const ui=Object.assign({},DEF,store.get('gk.ui2',{}));
+if(!ui.v2){ui.hMin=1800;ui.v2=true}  // neuer Standard: erst ab 1.800 m
 const saveUi=()=>store.set('gk.ui2',ui);
 const saveClimbed=()=>store.set('gk.climbed',climbed);
 const status=t=>{const s=$('#status');s.textContent=t;s.className='status'+(t?' show':'');if(t)setTimeout(()=>{if(s.textContent===t)status('')},7000)};
@@ -1008,7 +1009,7 @@ function closeCard(){
 }
 function openFilters(){$('#fsheet').classList.add('show');$('#scrim').classList.add('show')}
 function closeFilters(){$('#fsheet').classList.remove('show');$('#scrim').classList.remove('show')}
-function activeFilters(){return(ui.hMin>500||ui.hMax<3900)+(ui.tal>=0)+(ui.aval>0)+(ui.snow!=='any')+(ui.diff.length>0)+ui.only+ui.unnamed}
+function activeFilters(){return(ui.hMin!==1800||ui.hMax<3900)+(ui.tal>=0)+(ui.aval>0)+(ui.snow!=='any')+(ui.diff.length>0)+ui.only+ui.unnamed}
 
 /* Ziehen am Griff: Sheet folgt dem Finger, rastet bei Loslassen ein */
 function dragSheet(handle,el,{onMove,onEnd}){
@@ -1084,7 +1085,7 @@ $('#tNo').onclick=()=>set('unnamed',!ui.unnamed);
 $('#tHuts').onclick=()=>set('huts',!ui.huts,()=>{for(const l of['hut-dot','hut-label'])map.getLayer(l)&&map.setLayoutProperty(l,'visibility',ui.huts?'visible':'none')});
 $('#t3d').onclick=()=>set('d3',!ui.d3,()=>applyTerrain(true));
 $('#tSat').onclick=()=>set('sat',!ui.sat,()=>map.setStyle(ui.sat?STYLES.sat:STYLES.topo,{diff:false}));
-$('#tReset').onclick=()=>{Object.assign(ui,{hMin:500,hMax:3900,tal:-1,aval:0,snow:'any',diff:[],only:false});$('#q').value='';saveUi();syncUi();refresh();talLayer()};
+$('#tReset').onclick=()=>{Object.assign(ui,{hMin:1800,hMax:3900,tal:-1,aval:0,snow:'any',diff:[],only:false});$('#q').value='';saveUi();syncUi();refresh();talLayer()};
 $('#q').oninput=refresh;
 $('#q').onkeydown=e=>{if(e.key==='Enter'){const v=visible();if(v[0])select(v[0].id,true)}};
 $('#list').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)select(b.dataset.id,true)};
