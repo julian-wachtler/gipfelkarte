@@ -28,6 +28,8 @@ function usedKeys(){
   for(const d of [{code:1},{code:45},{code:95}])keys.add(verdict(d).t);
   for(const x of GEO.tals)keys.add(x);
   for(const k of ['Wege','Gipfel','Diff','Lawinen','Schnee','Weg','Hm aus 1 Route','Hm aus {n} Routen'])keys.add(k);
+  for(const k of ['Gemeinden','Täler','Gipfel über 3000 m','1. Versuch','2. Versuch','3. Versuch','aufgelöst','Wie heißt die markierte Gemeinde?',
+    'Wie heißt das markierte Tal?','Wie heißt der markierte Gipfel?','noch 1 Versuch · 1 Tippfehler erlaubt','noch {n} Versuche · 1 Tippfehler erlaubt'])keys.add(k);
   return keys;
 }
 

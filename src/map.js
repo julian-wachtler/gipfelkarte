@@ -15,6 +15,8 @@ export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STY
 /* flüssigeres Ziehen & Zoomen: weiches Ausgleiten, sanfteres Mausrad */
 export const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:13}});
 /* Italienisch: italienischer Name, sonst der deutsche/OSM-Name */
+/* Quellenangaben eingeklappt starten (ⓘ klappt sie auf); MapLibre zeigt sie sonst anfangs offen über der Karte */
+export const collapseAttrib=m=>m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
 export const pname=p=>(lang==='it'&&p.it)||p.name||t('Gipfel ohne Namen');
 /* zweiter Name unter dem Titel (der jeweils andere) */
 export const altName=p=>lang==='it'?(p.it&&p.name&&p.name!==p.it?p.name:''):(p.it||'');
@@ -72,6 +74,7 @@ map.dragPan.enable({linearity:0.25,easing:t=>1-Math.pow(1-t,3),deceleration:2200
 map.scrollZoom.setWheelZoomRate(1/320);map.scrollZoom.setZoomRate(1/90);
 map.touchZoomRotate.enable();map.touchPitch.enable();map.doubleClickZoom.enable();
 map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+map.once('load',()=>collapseAttrib(map));
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
 map.addControl(geo,'top-right');

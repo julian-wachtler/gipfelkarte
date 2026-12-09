@@ -109,7 +109,17 @@
   <button role="tab" id="nav-map" data-view="map" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-13 4 7 2-3 6 9z"/></svg><span data-t>Karte</span></button>
   <button role="tab" id="nav-tours" data-view="tours" aria-selected="false" aria-controls="pTours"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-t>Touren</span><i class="badge" id="tabTn"></i></button>
   <button role="tab" id="nav-book" data-view="book" aria-selected="false" aria-controls="pBook"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span data-t>Gipfelbuch</span></button>
+  <button role="tab" id="nav-quiz" data-view="quiz" aria-selected="false" aria-controls="quiz"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2"/><path d="M12 17h.01"/></svg><span data-t>Quiz</span></button>
 </nav>
+<section class="quiz" id="quiz" role="tabpanel" aria-labelledby="nav-quiz">
+  <div class="qhd">
+    <select id="qCat" aria-label="Was lernen?" data-ta="aria-label"></select>
+    <div class="qmodes" id="qModes" role="group" aria-label="Modus" data-ta="aria-label"><button type="button" data-m="find" aria-pressed="true" data-t>Finden</button><button type="button" data-m="name" aria-pressed="false" data-t>Benennen</button></div>
+  </div>
+  <div class="qmain" id="qMain"></div>
+  <p class="qsay" id="qSay" aria-live="polite"></p>
+  <div class="qprog" id="qProg"></div>
+</section>
 
 <button class="arbtn" id="arOpen" aria-label="Kamera-Gipfelsucher öffnen" title="Kamera-Gipfelsucher" data-ta="aria-label,title">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>

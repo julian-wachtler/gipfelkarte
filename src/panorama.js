@@ -3,7 +3,7 @@ import {$,fmt} from './util.js';
 import {S} from './state.js';
 import {DEM,STYLES} from './config.js';
 import {distM} from './geo.js';
-import {map,pname} from './map.js';
+import {collapseAttrib,map,pname} from './map.js';
 import {select} from './card.js';
 import {demLoad,eleAt} from './dem.js';
 import {visiblePeaks} from './panocalc.js';
@@ -82,7 +82,7 @@ export async function openPano(p){
   m.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
   const ready=new Promise(r=>m.once('load',r));
   ready.then(()=>{if(run!==pano.run)return;
-    m.setVerticalFieldOfView(50);aim();
+    m.setVerticalFieldOfView(50);aim();collapseAttrib(m);
     /* Gelände am Standort kann höher sein als die OSM-Höhe: Kamera knapp darüber halten */
     m.once('idle',()=>{if(run!==pano.run)return;const g=m.queryTerrainElevation([p.lon,p.lat]);if(g!=null&&g+20>pano.cam.alt){pano.cam.alt=g+20;aim()}});
   });

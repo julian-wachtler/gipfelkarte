@@ -14,6 +14,7 @@ import {init as initMobile} from './mobile.js';
 import {init as initControls} from './controls.js';
 import {init as initTours} from './tours.js';
 import {init as initPano} from './panorama.js';
+import {init as initQuiz} from './quiz.js';
 import {status} from './state.js';
 import {t,translateDom} from './i18n.js';
 
@@ -24,6 +25,7 @@ initAR();
 initMobile();
 initTours();
 initPano();
+initQuiz();
 initControls();
 
 /* Offline: Service Worker nur im fertigen Build (im Dev-Server würde er alte Module ausliefern) */
