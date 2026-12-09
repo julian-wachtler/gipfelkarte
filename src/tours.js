@@ -178,7 +178,7 @@ export function init(){
     if(a==='map'||a==='routes'){if(!S.peaks.some(x=>x.id===t.pid)){status('Gipfeldaten sind noch nicht geladen.');return}
       select(t.pid,true);if(a==='routes')findRoutes(S.sel)}
     if(a==='gpx'&&t.route)download(gpxName(`${t.name} ${t.date||''}`),routeGpx(p,t.route),'application/gpx+xml');
-    if(a==='done'){climbed[t.pid]={date:t.date,note:t.note,name:t.name,ele:t.ele};saveClimbed();refresh();renderTours();status(`${t.name||'Gipfel'} ist jetzt im Gipfelbuch.`)}
+    if(a==='done'){climbed[t.pid]={date:t.date,note:t.note,name:t.name,ele:t.ele,...(t.route?{up:t.route.up}:{})};saveClimbed();refresh();renderTours();status(`${t.name||'Gipfel'} ist jetzt im Gipfelbuch.`)}
     if(a==='del'){
       if(!confirmDel.has(id)){confirmDel.add(id);b.textContent='Wirklich entfernen?';b.classList.add('warn');setTimeout(()=>{confirmDel.delete(id);if(b.isConnected){b.textContent='Entfernen';b.classList.remove('warn')}},4000);return}
       confirmDel.delete(id);removeTour(id);status('Tour entfernt.')}
