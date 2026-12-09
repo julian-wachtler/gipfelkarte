@@ -1,0 +1,106 @@
+/* ---------- Ansichten: Tab-Leiste und Vollbildseiten ---------- */
+.appnav{position:fixed;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);backdrop-filter:blur(12px)}
+.appnav button{position:relative;border:0;background:none;color:var(--mut);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.appnav button[aria-selected=true]{color:var(--ink)}
+.appnav .badge{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px Barlow;padding:0 6px;text-align:center}
+.appnav .badge:empty{display:none}
+.page{position:fixed;inset:0;z-index:4;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.page[hidden]{display:none}
+.pgin{max-width:760px;margin:0 auto;padding:84px 0 40px}
+.pgh{padding:0 18px 10px}
+.pgh h2{margin:0;font:700 40px/1.05 "Barlow Condensed"}
+.pgh p{margin:2px 0 0;color:var(--mut);font-size:15px}
+body:not([data-view=map]) .arbtn{display:none}
+.tomap{margin-top:14px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--forest);color:var(--bg);font-weight:600;font-size:16px}
+@media(min-width:701px){
+ .appnav{top:16px;left:calc((100% + 386px) / 2);transform:translateX(-50%);width:min(420px,calc(100% - 420px));height:48px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:4px;gap:4px}
+ body:not([data-view=map]) .appnav{left:50%}
+ .appnav button{border-radius:20px;font-size:15px}
+ .appnav button[aria-selected=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+ .appnav svg{width:20px;height:20px}
+}
+
+/* ---------- Touren ---------- */
+#tours{padding:4px 0 16px}
+.th{margin:14px 18px 4px;font:700 13px/1.2 Barlow;color:var(--mut);letter-spacing:.02em}
+.tempty{padding:22px 18px;color:var(--mut);font-size:15px}
+.tempty b:first-child{display:block;color:var(--ink);font:700 22px/1.2 "Barlow Condensed";margin-bottom:4px}
+.tempty p{margin:0}
+.tour{border-bottom:1px solid var(--line)}
+.tour summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 18px;min-height:62px;cursor:pointer}
+.tour summary::-webkit-details-marker{display:none}
+.tour[open] summary{background:var(--soft)}
+.tdate{width:44px;height:44px;border-radius:10px;background:var(--forest);color:var(--bg);display:grid;place-content:center;text-align:center;font-size:11px;line-height:1.05;font-weight:600}
+.tdate b{font:700 20px/1 "Barlow Condensed"}
+.tdate.past{background:var(--line);color:var(--mut)}
+.tdate.wish{background:none;border:2px dashed var(--line);color:var(--red);font-size:20px}
+.tn2 b{display:block;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn2 small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twx{font:600 18px "Barlow Condensed";display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.v{width:10px;height:10px;border-radius:50%;display:inline-block}
+.v.good,.vchip.good{background:#3c9a5f}.v.meh,.vchip.meh{background:#e0a21f}.v.bad,.vchip.bad{background:#d42a20}
+.vchip{color:#fff;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;margin-left:auto;white-space:nowrap}
+.vchip.meh{color:#111}
+.tbody{padding:4px 18px 16px;display:grid;gap:12px}
+.tbody .facts{margin:0}
+.tf{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.tf label,.tnote{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.tf label{flex:1;min-width:160px}
+.tf input,.tnote textarea,.plan input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink)}
+.tnote textarea{min-height:70px;resize:vertical}
+.tclr{min-height:44px;border:0;background:none;color:var(--forest);font-weight:600;text-decoration:underline;padding:0 4px}
+.tmut{margin:0;color:var(--mut);font-size:14px}
+.twxbig .wx{margin:0}
+.twxbig .wx .now{flex-wrap:wrap;gap:4px 10px}
+.twxbig .wx .num small{font-size:18px;color:var(--mut)}
+.twxbig .note{margin:6px 0 0}
+.wx.clim{background:light-dark(#f1eee6,#211f1a)}
+.trt h4{margin:0 0 6px;font:700 18px/1.1 "Barlow Condensed"}
+.rsum{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center}
+.rsum i{width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/24px Barlow;text-align:center;font-style:normal}
+.rsum b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rsum small{display:block;color:var(--mut);font-size:13px}
+.tact{display:flex;flex-wrap:wrap;gap:8px}
+.tact button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-weight:600;font-size:15px}
+.tact .pri{background:var(--red);border-color:var(--red);color:#fff}
+.tact .del{margin-left:auto;color:var(--mut);border-color:transparent;background:none}
+.tact .del.warn{color:#fff;background:var(--red);border-color:var(--red)}
+
+/* ---------- Gipfelkarte: Tour planen ---------- */
+.planb{width:100%;min-height:46px;border-radius:10px;border:2px solid #2b62c9;background:none;font-weight:600;color:#2b62c9;margin-top:10px}
+.plan{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid #2b62c9;display:grid;gap:6px}
+.plan .plh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan .plh b{color:#2b62c9}
+.plan .plh button{min-height:40px;border:0;border-radius:8px;background:#2b62c9;color:#fff;font-weight:600;padding:0 14px}
+.plan label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.plan small{color:var(--mut);font-size:13px}
+.rsaved{margin:10px 0 0;font-size:14px;color:var(--forest);font-weight:600}
+@media (prefers-color-scheme:dark){.planb,.plan .plh b{color:#8fb0ee}.planb,.plan{border-color:#6f93d8}.plan .plh button{background:#3f6fd0}}
+
+/* ---------- Gipfelbuch ---------- */
+.blist button:disabled{opacity:.6;cursor:default}
+.bookio{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.bookio button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-weight:600;font-size:15px}
+
+/* ---------- Handy ---------- */
+@media(max-width:700px){
+ :root{--nav:calc(60px + env(safe-area-inset-bottom))}
+ .appnav{left:0;right:0;bottom:0;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.12)}
+ .appnav button{flex-direction:column;gap:2px;font-size:12px;padding-top:6px}
+ .appnav button[aria-selected=true]::before{content:"";position:absolute;top:0;left:50%;width:36px;height:3px;border-radius:0 0 3px 3px;background:var(--red);transform:translateX(-50%)}
+ .appnav button[aria-selected=true] svg{color:var(--red)}
+ .appnav .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 5px}
+ body:not([data-view=map]) .mtop,body:not([data-view=map]) .fab{display:none}
+ .page{bottom:var(--nav)}
+ .pgin{padding:calc(var(--sat) + 20px) 0 28px}
+ .pgh h2{font-size:34px}
+ .panel{bottom:var(--nav);padding-bottom:0}
+ .card{bottom:var(--nav);padding-bottom:18px}
+ .card.tall{max-height:calc(100% - var(--sat) - 80px - var(--nav))}
+ .tour summary{padding:10px 16px;min-height:66px}
+ .tbody{padding:6px 16px 18px}
+ .th{margin:16px 16px 4px}
+ .tact button{flex:1 1 auto}
+ .tact .del{flex:0 0 auto}
+ .tempty{padding:18px 16px}
+ .bookio{padding:14px 16px}
+}

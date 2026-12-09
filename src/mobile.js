@@ -10,11 +10,13 @@ import {startAR} from './ar.js';
 export const MQ=matchMedia('(max-width:700px)');
 export const isM=()=>MQ.matches;
 export const safe=()=>{const p=getComputedStyle($('#probe'));return{t:parseFloat(p.paddingTop)||0,b:parseFloat(p.paddingBottom)||0}};
-export const SNAP={peek:()=>$('#mhd').offsetHeight+24+safe().b,half:()=>Math.round(innerHeight*0.5),full:()=>innerHeight-$('#mtop').offsetHeight-6};
+/* Höhe der unteren Tab-Leiste (nur Handy); das Sheet sitzt direkt darüber */
+export const navH=()=>isM()?$('#appnav').offsetHeight:0;
+export const SNAP={peek:()=>$('#mhd').offsetHeight+24,half:()=>Math.round((innerHeight-navH())*0.5),full:()=>innerHeight-navH()-$('#mtop').offsetHeight-6};
 export function fitPad(){return isM()?{top:24,bottom:24,left:28,right:28}:{left:400,right:innerWidth>1100?400:40,top:60,bottom:60}}
 export function sheetH(){if(!isM())return 0;const c=$('#card');return c.classList.contains('show')?c.offsetHeight:$('#panel').classList.contains('under')?0:$('#panel').offsetHeight}
 export function updatePad(){
-  const b=sheetH();document.documentElement.style.setProperty('--sheet',b+'px');
+  const b=sheetH()+navH();document.documentElement.style.setProperty('--sheet',b+'px');
   map.setPadding(isM()?{top:$('#mtop').offsetHeight,bottom:b,left:0,right:0}:{top:0,bottom:0,left:0,right:0});
 }
 export function setSnap(s){
@@ -22,7 +24,7 @@ export function setSnap(s){
   if(!isM()){p.style.height='';updatePad();return}
   p.style.height=SNAP[s]()+'px';
   $('#fab').classList.toggle('hide',s==='full');
-  setTimeout(updatePad,320);document.documentElement.style.setProperty('--sheet',SNAP[s]()+'px');
+  setTimeout(updatePad,320);document.documentElement.style.setProperty('--sheet',SNAP[s]()+navH()+'px');
 }
 export function layout(){
   const ctl=$('.ctl');

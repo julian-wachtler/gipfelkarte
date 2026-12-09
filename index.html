@@ -79,9 +79,28 @@
   <ul class="list" id="list"></ul>
   <div class="pf">
     <div class="src" id="src"></div>
-    <button id="exp">Gipfelbuch exportieren</button><button id="impB">importieren</button><input type="file" id="imp" accept=".json" hidden><button id="reload">Daten neu laden</button>
+    <button id="reload">Daten neu laden</button>
   </div>
 </aside>
+
+<section class="page" id="pTours" role="tabpanel" aria-labelledby="nav-tours" hidden>
+  <div class="pgin">
+    <header class="pgh"><h2>Touren</h2><p id="toursSub"></p></header>
+    <div id="tours"></div>
+  </div>
+</section>
+<section class="page" id="pBook" role="tabpanel" aria-labelledby="nav-book" hidden>
+  <div class="pgin">
+    <header class="pgh"><h2>Gipfelbuch</h2><p id="bookSub"></p></header>
+    <div id="bookBody"></div>
+    <div class="bookio"><button id="exp">Gipfelbuch exportieren</button><button id="impB">importieren</button><input type="file" id="imp" accept=".json" hidden></div>
+  </div>
+</section>
+<nav class="appnav" id="appnav" role="tablist" aria-label="Ansicht">
+  <button role="tab" id="nav-map" data-view="map" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-13 4 7 2-3 6 9z"/></svg><span>Karte</span></button>
+  <button role="tab" id="nav-tours" data-view="tours" aria-selected="false" aria-controls="pTours"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Touren</span><i class="badge" id="tabTn"></i></button>
+  <button role="tab" id="nav-book" data-view="book" aria-selected="false" aria-controls="pBook"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span>Gipfelbuch</span></button>
+</nav>
 
 <button class="arbtn" id="arOpen" aria-label="Kamera-Gipfelsucher öffnen" title="Kamera-Gipfelsucher">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>

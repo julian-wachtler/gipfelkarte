@@ -3,6 +3,7 @@ import {$,esc,fmt} from './util.js';
 import {DIFF} from './config.js';
 import {S,climbed,ui} from './state.js';
 import {map,peakGeo,pname,visible} from './map.js';
+import {renderViews} from './tours.js';
 
 export function refresh(){
   const v=visible();
@@ -19,4 +20,5 @@ export function refresh(){
     <span class="e">${p.est?'≈':''}${fmt(p.ele)} m</span></button></li>`).join('')
     +(v.length>LIM?`<li class="more">+ ${fmt(v.length-LIM)} weitere – Suche oder Filter eingrenzen</li>`:'')
     +(!v.length&&S.peaks.length?`<li class="more">Kein Gipfel passt zu diesen Filtern.</li>`:'');
+  renderViews();
 }

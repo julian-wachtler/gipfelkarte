@@ -2,20 +2,22 @@ import GEO from './data/geo.json';
 import {$,esc,fmt} from './util.js';
 import {AV,DIFF} from './config.js';
 import {MUNI} from './geo.js';
-import {S,climbed,saveClimbed,status,ui} from './state.js';
+import {S,climbed,saveClimbed,saveTours,status,tourFor,ui} from './state.js';
 import {parseHash,peakUrl} from './permalink.js';
+import {wmo} from './weather.js';
+import {addTour,dayLabel,saveRoute,setView,showTour} from './tours.js';
 import {map,pname} from './map.js';
 import {refresh} from './list.js';
 import {downloadGpx,findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
 import {cardShown,closeCard,fitPad} from './mobile.js';
 
 /* ---------- Detailkarte ---------- */
-export const wmo=c=>c===0?'Klar':c===1?'Überwiegend klar':c===2?'Teils bewölkt':c===3?'Bedeckt':c<=48?'Nebel':c<=57?'Nieselregen':c<=67?'Regen':c<=77?'Schnee':c<=82?'Regenschauer':c<=86?'Schneeschauer':'Gewitter';
 export const day=s=>new Date(s+'T12:00').toLocaleDateString('de-DE',{weekday:'short'});
 export function select(id,fly){
   const p=S.peaks.find(x=>x.id===id);if(!p)return;
   if(S.RT&&S.RT.pid!==p.id){S.RT=null;setRoutesGeo()}
   S.sel=p;
+  if(S.view!=='map')setView('map');
   history.replaceState(history.state,'',peakUrl(location.href,p.id));
   if(map.getLayer('peak-sel'))map.setFilter('peak-sel',['==',['get','id'],p.id]);
   renderCard();refresh();cardShown(true);
@@ -23,7 +25,7 @@ export function select(id,fly){
   loadWeather(p);
 }
 export function renderCard(){
-  const p=S.sel,c=climbed[p.id];let wl='';
+  const p=S.sel,c=climbed[p.id],tr=tourFor(p.id);let wl='';
   if(p.wiki){const[lang,...t]=p.wiki.split(':');wl=`<a href="https://${esc(lang)}.wikipedia.org/wiki/${encodeURIComponent(t.join(':').replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>`}
   const d=p.d!=null?DIFF[p.d]:null,a=p.a!=null?AV[p.a]:null;
   $('#card').innerHTML=`<div class="cgrip" id="cgrip" aria-hidden="true"></div><button class="x" id="cx" aria-label="Schließen">×</button>
@@ -40,6 +42,9 @@ export function renderCard(){
     <div class="wx" id="wx">Gipfelwetter wird geladen …</div>
     <button class="climb ${c?'c':''}" id="climb">${c?'✓ Bestiegen':'Als bestiegen markieren'}</button>
     ${c?`<div class="cl"><label>Datum<input type="date" id="cd" value="${esc(c.date||'')}"></label><label>Notiz<textarea id="cn" placeholder="Route, Wetter, mit wem …">${esc(c.note||'')}</textarea></label></div>`:''}
+    ${tr?`<div class="plan on"><div class="plh"><b>✓ In deinen Touren</b><button id="planOpen" type="button">Öffnen</button></div>
+      <label>Tourdatum<input type="date" id="pd" value="${esc(tr.date)}"></label><small>${tr.date?esc(dayLabel(tr.date))+' – Wetter dazu im Touren-Tab':'ohne Datum = Wunschliste'}</small></div>`
+      :`<button class="planb" id="plan" type="button">Tour planen</button>`}
     <div class="links">${wl}${p.id.startsWith('n')?`<a href="https://www.openstreetmap.org/node/${p.id.slice(1)}" target="_blank" rel="noopener">OpenStreetMap</a>`:''}
       <a href="https://avalanche.report" target="_blank" rel="noopener">Lawinenreport</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a><button class="share" id="share" type="button">Link teilen</button></div>
     <p class="note">Schwierigkeit aus den OSM-Wegen am Gipfel (leichtester Zustieg), Schnee aus Wettermodell – beides nur Orientierung, vor jeder Tour offizielle Quellen prüfen.</p>`;
@@ -76,6 +81,9 @@ $('#card').addEventListener('click',e=>{
   if(e.target.closest('#rtGo')){findRoutes(S.sel);return}
   if(e.target.closest('#rtGpx')){downloadGpx();return}
   if(e.target.id==='share'){sharePeak(S.sel);return}
+  if(e.target.closest('#rtSave')){saveRoute(S.sel);renderRoutes();status('Route für die Tour gemerkt.');return}
+  if(e.target.id==='plan'){addTour(S.sel);const w=$('#wx').innerHTML;renderCard();$('#wx').innerHTML=w;$('#pd')?.focus({preventScroll:true});return}
+  if(e.target.id==='planOpen'){showTour(tourFor(S.sel.id).id);return}
   const rr=e.target.closest('.rr');if(rr){S.RT.sel=+rr.dataset.r;setRoutesGeo();renderRoutes();
     const c=S.RT.list[S.RT.sel].coords,b=c.reduce((a,[x,y])=>[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)],[1e9,1e9,-1e9,-1e9]);
     map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:fitPad(),pitch:ui.d3?55:0,duration:1200});return}
@@ -84,6 +92,11 @@ $('#card').addEventListener('click',e=>{
     else{const t=new Date();climbed[S.sel.id]={date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,note:'',name:S.sel.name,ele:S.sel.ele}}
     saveClimbed();const w=$('#wx').innerHTML;renderCard();$('#wx').innerHTML=w;refresh();
   }
+});
+$('#card').addEventListener('change',e=>{
+  if(e.target.id!=='pd'||!S.sel)return;const t=tourFor(S.sel.id);if(!t)return;
+  t.date=e.target.value;saveTours();const sm=e.target.closest('.plan').querySelector('small');
+  sm.textContent=t.date?dayLabel(t.date)+' – Wetter dazu im Touren-Tab':'ohne Datum = Wunschliste';refresh();
 });
 $('#card').addEventListener('input',e=>{
   if(!S.sel||!climbed[S.sel.id])return;

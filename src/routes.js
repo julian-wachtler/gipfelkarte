@@ -1,13 +1,14 @@
 import {$,esc,fmt} from './util.js';
 import {DIFF} from './config.js';
 import {distM} from './geo.js';
-import {S,ui} from './state.js';
+import {S,tourFor,ui} from './state.js';
 import {map,pname} from './map.js';
 import {overpass} from './data/peaks.js';
 import {SAC} from './data/diff.js';
 import {demLoad,eleAt} from './dem.js';
 import {fitPad} from './mobile.js';
 import {gpxName,toGpx} from './gpx.js';
+import {compactRoute,sameRoute} from './tourdata.js';
 
 /* ---------- Aufstiege: Wegenetz aus OSM + Routing mit Gehzeit (DIN 33466) ---------- */
 export const RCOL=['#d42a20','#2b62c9','#1f8a4c','#e07a1f','#8a45b0'];
@@ -114,7 +115,8 @@ export function renderRoutes(){
   const r=S.RT.list[S.RT.sel];
   el.innerHTML=`<h3>Aufstiege</h3>`+S.RT.list.map((x,i)=>`<button class="rr ${S.RT.sel===i?'on':''}" data-r="${i}"><i style="background:${x.col}">${x.letter}</i>
     <span><b>${esc(x.from)}</b><small>${esc([fmtT(x.t)+' h','↑ '+fmt(x.up)+' Hm',x.km.toFixed(1).replace('.',',')+' km',x.diff?DIFF[x.diff][0]:'',x.refs.length?'Weg '+x.refs.join(', '):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')
-    +(r?profileSvg(r)+`<button class="rbtn gpx" id="rtGpx">GPX von Route ${r.letter} herunterladen</button>`:'')+`<p class="note">Gehzeit nach DIN 33466 (4 km/h, 300 Hm/h auf, 500 Hm/h ab) ohne Pausen, berechnet aus OSM-Wegen und Geländemodell. Start ab ${r?fmt(r.startEle):''} m.</p>`;
+    +(r?profileSvg(r)+`<button class="rbtn gpx" id="rtGpx">GPX von Route ${r.letter} herunterladen</button>`
+      +(tourFor(S.sel.id)?(sameRoute(tourFor(S.sel.id).route,compactRoute(r))?`<p class="rsaved">✓ Route ${r.letter} ist für deine Tour gemerkt</p>`:`<button class="rbtn gpx" id="rtSave">Route ${r.letter} für meine Tour merken</button>`):''):'')+`<p class="note">Gehzeit nach DIN 33466 (4 km/h, 300 Hm/h auf, 500 Hm/h ab) ohne Pausen, berechnet aus OSM-Wegen und Geländemodell. Start ab ${r?fmt(r.startEle):''} m.</p>`;
 }
 export async function findRoutes(p){
   S.RT={pid:p.id,state:'load',msg:'Suche Wege …'};renderRoutes();

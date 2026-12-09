@@ -3,7 +3,7 @@ import GEO from './data/geo.json';
 import {$,esc,fmt} from './util.js';
 import {AV,BZB,BZWMS,DEM,DIFF,STYLES} from './config.js';
 import {MUNI} from './geo.js';
-import {S,climbed,ui} from './state.js';
+import {S,climbed,tourFor,ui} from './state.js';
 import {select} from './card.js';
 
 /* ---------- Karte ---------- */
@@ -24,7 +24,7 @@ export function visible(){
     &&(!q||pname(p).toLowerCase().includes(q)||p.it.toLowerCase().includes(q)));
 }
 export const peakGeo=v=>({type:'FeatureCollection',features:(v||visible()).map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lon,p.lat]},
-  properties:{id:p.id,name:p.name?pname(p):'',ele:p.ele,c:!!climbed[p.id],d:p.d??-1,a:p.a??-1,s:p.s??-1,lbl:p.name?`${p.est?'≈':''}${fmt(p.ele)} m`:''}}))});
+  properties:{id:p.id,name:p.name?pname(p):'',ele:p.ele,c:!!climbed[p.id],pl:!!tourFor(p.id),d:p.d??-1,a:p.a??-1,s:p.s??-1,lbl:p.name?`${p.est?'≈':''}${fmt(p.ele)} m`:''}}))});
 export const hutGeo=()=>({type:'FeatureCollection',features:S.huts.map(h=>({type:'Feature',geometry:{type:'Point',coordinates:[h.lon,h.lat]},properties:{name:h.name,ele:h.ele}}))});
 export const muniGeo=()=>({type:'FeatureCollection',features:MUNI.map(m=>({type:'Feature',properties:{t:m.t},geometry:{type:'MultiPolygon',coordinates:m.g}}))});
 export const maskGeo={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[0,40],[25,40],[25,52],[0,52],[0,40]],...GEO.border.map(p=>p[0])]}};
@@ -35,14 +35,14 @@ export function colorExpr(){
   if(ui.color==='d')return m('d',Object.fromEntries(Object.entries(DIFF).map(([k,v])=>[k,v[2]])),'#ffffff');
   if(ui.color==='a')return m('a',Object.fromEntries(Object.entries(AV).map(([k,v])=>[k,v[1]])),'#ffffff');
   if(ui.color==='s')return['case',['<',['get','s'],0],'#ffffff',['<',['get','s'],5],'#c9b28f',['interpolate',['linear'],['get','s'],5,'#cfe3ff',60,'#6fa3e8',200,'#1d4fa8']];
-  return['case',['get','c'],'#d42a20','#ffffff'];
+  return['case',['get','c'],'#d42a20',['get','pl'],'#2b62c9','#ffffff'];
 }
 export function legend(){
   const it=(c,t)=>`<span><i style="background:${c}"></i>${esc(t)}</span>`;
   $('#leg').innerHTML=ui.color==='d'?Object.values(DIFF).map(v=>it(v[2],v[0])).join('')
    :ui.color==='a'?Object.values(AV).map(v=>it(v[1],v[0])).join('')+it('#fff','keine Angabe')
    :ui.color==='s'?it('#c9b28f','schneefrei')+it('#cfe3ff','wenig')+it('#6fa3e8','~60 cm')+it('#1d4fa8','200 cm+')
-   :it('#d42a20','bestiegen')+it('#fff','offen');
+   :it('#d42a20','bestiegen')+it('#2b62c9','geplant')+it('#fff','offen');
   $('#mleg').innerHTML=ui.color==='h'?'':$('#leg').innerHTML;
 }
 export function paint(){
