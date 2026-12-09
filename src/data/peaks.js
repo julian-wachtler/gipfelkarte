@@ -22,7 +22,10 @@ export async function overpass(q,label,ms=90000){
           errs.push(`${h}: ${j.remark||t('leere Antwort')}`);continue}
         const msg=((txt.match(/<strong[^>]*>Error<\/strong>:?([^<]*)/i)||[])[1]||txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,80)).trim();
         errs.push(`${h}: HTTP ${r.status} ${msg}`);
-        if(/open64|No such file|database/i.test(msg))deadMirror.add(url);
+        /* Server dauerhaft kaputt (Datenbank fehlt) → für diese Sitzung meiden. Überlastung (HTTP 429, „rate_limited“,
+           Zeitlimit) meldet Overpass mit ähnlichem Text, die ist aber nur vorübergehend: dann später erneut versuchen. */
+        const busy=r.status===429||r.status===504||/rate_limited|timeout|too busy/i.test(msg);
+        if(!busy&&/open64|No such file|database/i.test(msg))deadMirror.add(url);
       }catch(e){errs.push(`${h}: ${e.name==='AbortError'?t('Zeitüberschreitung'):e.message}`);if(e.name!=='AbortError'&&url!==MIRRORS[0])deadMirror.add(url)}
       finally{clearTimeout(to)}
     }
