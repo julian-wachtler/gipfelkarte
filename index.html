@@ -112,6 +112,12 @@
   <div class="armsg" id="arMsg"></div>
 </div>
 <section class="card" id="card" aria-live="polite"></section>
+<div class="pano" id="pano" role="dialog" aria-modal="true" aria-labelledby="panoT" hidden>
+  <div class="panoh"><div><b id="panoT"></b><span id="panoS"></span></div><button id="panoX" type="button" aria-label="Panorama schließen">×</button></div>
+  <div class="panosc" id="panoSc"><canvas id="panoC" aria-label="Panorama mit Gipfelnamen"></canvas></div>
+  <div class="panof"><span>Seitlich wischen zum Umsehen · Gipfel antippen für Details</span><span id="panoEx"></span></div>
+  <div class="armsg" id="panoMsg"></div>
+</div>
 <div class="status" id="status"></div>
 <script type="module" src="/src/main.js"></script>
 </body>

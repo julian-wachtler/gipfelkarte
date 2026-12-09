@@ -13,10 +13,12 @@ import {init as initAR} from './ar.js';
 import {init as initMobile} from './mobile.js';
 import {init as initControls} from './controls.js';
 import {init as initTours} from './tours.js';
+import {init as initPano} from './panorama.js';
 
 initMap();
 initCard();
 initAR();
 initMobile();
 initTours();
+initPano();
 initControls();

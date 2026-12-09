@@ -7,6 +7,7 @@ import {parseHash,peakUrl} from './permalink.js';
 import {wmo} from './weather.js';
 import {dayLength,hhmm,sunTimes} from './sun.js';
 import {nearCams} from './webcams.js';
+import {openPano} from './panorama.js';
 import {addTour,dayLabel,saveRoute,setView,showTour} from './tours.js';
 import {map,pname} from './map.js';
 import {refresh} from './list.js';
@@ -47,6 +48,7 @@ export function renderCard(){
       <dt>Sonne heute</dt><dd>${sunLine(p,new Date())}</dd>
     </dl>
     <div class="rt" id="rt"></div>
+    <button class="rbtn panob" id="panoGo" type="button">Panorama vom Gipfel</button>
     <div class="wx" id="wx">Gipfelwetter wird geladen …</div>
     <div class="cams" id="cams"></div>
     <button class="climb ${c?'c':''}" id="climb">${c?'✓ Bestiegen':'Als bestiegen markieren'}</button>
@@ -102,6 +104,7 @@ $('#card').addEventListener('click',e=>{
   if(e.target.closest('#rtGo')){findRoutes(S.sel);return}
   if(e.target.closest('#rtGpx')){downloadGpx();return}
   if(e.target.id==='share'){sharePeak(S.sel);return}
+  if(e.target.id==='panoGo'){openPano(S.sel);return}
   if(e.target.closest('#rtSave')){saveRoute(S.sel);renderRoutes();status('Route für die Tour gemerkt.');return}
   if(e.target.id==='plan'){addTour(S.sel);const w=$('#wx').innerHTML;renderCard();$('#wx').innerHTML=w;$('#pd')?.focus({preventScroll:true});return}
   if(e.target.id==='planOpen'){showTour(tourFor(S.sel.id).id);return}

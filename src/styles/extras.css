@@ -18,3 +18,18 @@
 .arf{position:absolute;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
 .arf input{flex:1;accent-color:var(--red)}
 .armsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.65);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;max-width:85%;text-align:center}
+/* ---------- Gipfelpanorama ---------- */
+.panob{margin-top:10px}
+.pano{position:fixed;inset:0;z-index:10;background:#1d2a24;display:flex;flex-direction:column;color:#fff}
+.pano[hidden]{display:none}
+.panoh{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px 16px}
+.panoh div{flex:1;min-width:0}
+.panoh b{display:block;font:700 24px/1.1 "Barlow Condensed";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panoh span{font-size:13px;opacity:.75}
+.panoh button{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;flex:none}
+.panosc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab}
+.panosc::-webkit-scrollbar{display:none}
+.panosc.grab{cursor:grabbing}
+.panosc canvas{display:block}
+.panof{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px max(10px,env(safe-area-inset-bottom));font-size:12px;opacity:.75}
+.pano .armsg{display:none}
