@@ -4,34 +4,35 @@ import {pname} from './map.js';
 import {select} from './card.js';
 import {demLoad,eleAt} from './dem.js';
 import {horizonBands,placeLabels,visiblePeaks} from './panocalc.js';
+import {dec,dec01,t} from './i18n.js';
 
 /* ---------- Gipfelpanorama: 360° vom gewählten Gipfel aus ---------- */
 const NEAR=25e3,FAR=60e3,BANDS=[4e3,12e3,30e3,FAR];
 const COL=['#3a463f','#5c6b70','#8794a0','#b7c2cc'];       // nah → fern (Luftperspektive)
-const DIRS=['N','NO','O','SO','S','SW','W','NW'];
+const DIRS=t('N,NO,O,SO,S,SW,W,NW').split(',');
 const PPD=12,TOP=170,A0=-30;                              // Pixel pro Grad, Platz für Beschriftung, Start-Azimut
 const pano={p:null,data:null,hits:[],run:0};
 
-const msg=t=>{$('#panoMsg').textContent=t||'';$('#panoMsg').style.display=t?'block':'none'};
+const msg=m=>{$('#panoMsg').textContent=m||'';$('#panoMsg').style.display=m?'block':'none'};
 const ele=(lon,lat,d)=>d<NEAR?(eleAt(lon,lat,11)??eleAt(lon,lat,10)):eleAt(lon,lat,10);
 function box(p,r){const dl=r/111000,dn=dl/Math.cos(p.lat*Math.PI/180);return[p.lon-dn,p.lat-dl,p.lon+dn,p.lat+dl]}
 
 export async function openPano(p){
   const run=++pano.run;pano.p=p;pano.data=null;
   $('#pano').hidden=false;document.body.classList.add('panoopen');
-  $('#panoT').textContent=`Panorama vom ${pname(p)}`;$('#panoS').textContent=`${fmt(p.ele)} m · Gipfel bis ${FAR/1000} km`;
+  $('#panoT').textContent=t('Panorama vom {name}',{name:pname(p)});$('#panoS').textContent=t('{m} m · Gipfel bis {km} km',{m:fmt(p.ele),km:FAR/1000});
   const cv=$('#panoC');cv.width=cv.height=0;
-  msg('Lade Gelände …');
-  await demLoad(...box(p,FAR),10,(a,b)=>{if(run===pano.run)msg(`Lade Gelände ${a}/${b} …`)});
+  msg(t('Lade Gelände …'));
+  await demLoad(...box(p,FAR),10,(a,b)=>{if(run===pano.run)msg(t('Lade Gelände {a}/{b} …',{a,b}))});
   if(run!==pano.run)return;
-  await demLoad(...box(p,NEAR),11,(a,b)=>{if(run===pano.run)msg(`Lade Gelände (Nahbereich) ${a}/${b} …`)});
+  await demLoad(...box(p,NEAR),11,(a,b)=>{if(run===pano.run)msg(t('Lade Gelände (Nahbereich) {a}/{b} …',{a,b}))});
   if(run!==pano.run)return;
-  msg('Berechne Sichtlinien …');await new Promise(r=>setTimeout(r,30));
+  msg(t('Berechne Sichtlinien …'));await new Promise(r=>setTimeout(r,30));
   const o={lon:p.lon,lat:p.lat,h:p.ele+2};
   const bands=horizonBands(o,ele,{bands:BANDS});
   const vis=visiblePeaks(o,S.peaks.filter(q=>q.name&&q.id!==p.id),ele,{maxD:FAR});
   if(run!==pano.run)return;
-  pano.data={bands,vis};msg(vis.length?'':'Keine Gipfel aus der Datenbank sichtbar.');
+  pano.data={bands,vis};msg(vis.length?'':t('Keine Gipfel aus der Datenbank sichtbar.'));
   draw();
   const sc=$('#panoSc');sc.scrollLeft=(180-A0)*PPD-sc.clientWidth/2;
 }
@@ -45,10 +46,10 @@ function draw(){
   for(const v of D.vis){hi=Math.max(hi,v.el);loVis=Math.min(loVis,v.el)}
   lo=Math.max(lo,Math.min(loFar-4,loVis-1),-25);const span=hi+1-lo;   // darunter ist nur noch Nahgelände ohne Gipfel
   /* Fußzeile zuerst füllen, damit die gemessene Höhe stimmt */
-  $('#panoEx').textContent='3-fach überhöht';cv.style.height='0px';
+  $('#panoEx').textContent=t('{x}-fach überhöht',{x:3});cv.style.height='0px';
   const W=sc.clientWidth,H=sc.clientHeight,A1=360+(-A0)+W/PPD+10,width=Math.ceil((A1-A0)*PPD);
   const ex=Math.max(1,Math.min(3,(H-TOP-36)/(span*PPD)));
-  $('#panoEx').textContent=ex>1.05?`${String(Math.round(ex*10)/10).replace('.',',')}-fach überhöht`:'nicht überhöht';
+  $('#panoEx').textContent=ex>1.05?t('{x}-fach überhöht',{x:dec01(ex)}):t('nicht überhöht');
   let dpr=Math.min(devicePixelRatio||1,2);while(width*H*dpr*dpr>14e6&&dpr>1)dpr-=0.25;
   cv.style.width=width+'px';cv.style.height=H+'px';cv.width=Math.round(width*dpr);cv.height=Math.round(H*dpr);
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
@@ -76,8 +77,8 @@ function draw(){
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;g.beginPath();g.moveTo(x+.5,y-5);g.lineTo(x+.5,top);g.stroke();
     g.fillStyle=climbed[v.p.id]?'#d42a20':'#fff';g.strokeStyle='#1d2a24';g.lineWidth=1.4;g.beginPath();g.arc(x,y,4,0,7);g.fill();g.stroke();
     g.save();g.translate(x,top-3);g.rotate(-Math.PI/3);g.textAlign='left';g.textBaseline='middle';
-    g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.5)';g.fillStyle='#fff';g.font='700 14px Barlow, sans-serif';g.strokeText(v.p.name,0,-6);g.fillText(v.p.name,0,-6);
-    g.font='500 11px Barlow, sans-serif';const t2=`${fmt(v.p.ele)} m · ${(v.d/1000).toFixed(1).replace('.',',')} km`;g.strokeText(t2,0,8);g.fillText(t2,0,8);g.restore();
+    g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.5)';g.fillStyle='#fff';g.font='700 14px Barlow, sans-serif';g.strokeText(pname(v.p),0,-6);g.fillText(pname(v.p),0,-6);
+    g.font='500 11px Barlow, sans-serif';const t2=`${fmt(v.p.ele)} m · ${dec(v.d/1000)} km`;g.strokeText(t2,0,8);g.fillText(t2,0,8);g.restore();
     pano.hits.push({x,y0:0,y1:y+10,p:v.p});
   }
 }

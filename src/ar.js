@@ -1,13 +1,14 @@
 import {$,fmt} from './util.js';
 import {S,climbed} from './state.js';
-import {map} from './map.js';
 import {select} from './card.js';
 import {demLoad,eleAt} from './dem.js';
+import {dec,t} from './i18n.js';
+import {map,pname} from './map.js';
 
 /* ---------- Kamera-Gipfelsucher (AR) ---------- */
 export const ar={on:false,pos:null,h0:0,head:0,pitch:0,off:0,fov:0,hz:null,list:[],stream:null,sensor:false,hits:[],t:0};
 export const ER=6371000,REF=0.87,ARR=40000;
-export function arMsg(t){$('#arMsg').textContent=t||'';$('#arMsg').style.display=t?'block':'none'}
+export function arMsg(m){$('#arMsg').textContent=m||'';$('#arMsg').style.display=m?'block':'none'}
 export function getPos(){return new Promise(res=>{
   if(!navigator.geolocation)return res(null);
   navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:30000})})}
@@ -16,20 +17,20 @@ export async function startAR(){
   const D=window.DeviceOrientationEvent;
   if(D&&typeof D.requestPermission==='function'){try{await D.requestPermission()}catch{}}
   $('#ar').classList.add('show');ar.on=true;ar.off=0;ar.pitch=0;ar.sensor=false;ar.fov=innerWidth<innerHeight?50:64;$('#arFov').value=ar.fov;
-  arMsg(window.isSecureContext?'Starte Kamera …':'Kamera & GPS brauchen https oder localhost – Vorschau ohne Kamera.');
+  arMsg(window.isSecureContext?t('Starte Kamera …'):t('Kamera & GPS brauchen https oder localhost – Vorschau ohne Kamera.'));
   if(window.isSecureContext&&navigator.mediaDevices?.getUserMedia){
     try{ar.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#arv').srcObject=ar.stream;$('#arv').play().catch(()=>{})}
-    catch{arMsg('Kamera nicht freigegeben – Vorschau ohne Kamerabild.')}}
+    catch{arMsg(t('Kamera nicht freigegeben – Vorschau ohne Kamerabild.'))}}
   addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);
   requestAnimationFrame(drawAR);
-  arMsg('Suche Standort …');
+  arMsg(t('Suche Standort …'));
   const gp=window.isSecureContext?await getPos():null;
   if(!ar.on)return;
   const c=map.getCenter();ar.pos=gp||{lat:c.lat,lon:c.lng,acc:null};
-  $('#arPos').textContent=gp?`GPS ±${Math.round(gp.acc)} m`:'Kartenmitte als Standort';
-  arMsg('Berechne Horizont …');
+  $('#arPos').textContent=gp?`GPS ±${Math.round(gp.acc)} m`:t('Kartenmitte als Standort');
+  arMsg(t('Berechne Horizont …'));
   const dl=ARR/111000,dn=dl/Math.cos(ar.pos.lat*Math.PI/180);
-  await demLoad(ar.pos.lon-dn,ar.pos.lat-dl,ar.pos.lon+dn,ar.pos.lat+dl,11,(a,b)=>arMsg(`Lade Gelände ${a}/${b} …`));
+  await demLoad(ar.pos.lon-dn,ar.pos.lat-dl,ar.pos.lon+dn,ar.pos.lat+dl,11,(a,b)=>arMsg(t('Lade Gelände {a}/{b} …',{a,b})));
   if(!ar.on)return;
   const z=11,h0=(eleAt(ar.pos.lon,ar.pos.lat,z)??0)+2;ar.h0=h0;
   const kx=111320*Math.cos(ar.pos.lat*Math.PI/180),ky=110540;
@@ -42,8 +43,8 @@ export async function startAR(){
     const az=(Math.atan2(dx,dy)*180/Math.PI+360)%360,el=angleTo(d,p.ele-h0);
     if(el>=ray(az,d-200)-0.25)ar.list.push({p,az,el,d})}
   ar.list.sort((a,b)=>(b.p.ele-b.d/25)-(a.p.ele-a.d/25));
-  arMsg(ar.list.length?'':'Von hier sind keine Gipfel aus der Datenbank sichtbar.');
-  setTimeout(()=>{if(ar.on&&!ar.sensor)arMsg('Kein Kompass gefunden – zum Umsehen ziehen.')},2500);
+  arMsg(ar.list.length?'':t('Von hier sind keine Gipfel aus der Datenbank sichtbar.'));
+  setTimeout(()=>{if(ar.on&&!ar.sensor)arMsg(t('Kein Kompass gefunden – zum Umsehen ziehen.'))},2500);
 }
 export function stopAR(){
   ar.on=false;$('#ar').classList.remove('show');
@@ -62,7 +63,7 @@ export function onOri(e){
   if(!ar.sensor){ar.sensor=true;ar.head=h;ar.pitch=pt;return}
   const dh=((h-ar.head+540)%360)-180;ar.head=(ar.head+dh*0.2+360)%360;ar.pitch+=(pt-ar.pitch)*0.2;
 }
-export const DIRS=['N','NO','O','SO','S','SW','W','NW'];
+export const DIRS=t('N,NO,O,SO,S,SW,W,NW').split(',');
 export function drawAR(){
   if(!ar.on)return;requestAnimationFrame(drawAR);
   const cv=$('#arc'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
@@ -85,7 +86,7 @@ export function drawAR(){
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x,top);g.stroke();
     g.fillStyle=climbed[L.p.id]?'#d42a20':'#fff';g.strokeStyle='#1d2a24';g.lineWidth=1.5;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.stroke();
     g.save();g.translate(x,top-4);g.rotate(-Math.PI/3);
-    const t1=L.p.name,t2=`${fmt(L.p.ele)} m · ${(L.d/1000).toFixed(1).replace('.',',')} km`;
+    const t1=pname(L.p),t2=`${fmt(L.p.ele)} m · ${dec(L.d/1000)} km`;
     g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.55)';g.fillStyle='#fff';g.font='700 16px Barlow, sans-serif';g.strokeText(t1,0,-8);g.fillText(t1,0,-8);
     g.font='500 12px Barlow, sans-serif';g.strokeText(t2,0,9);g.fillText(t2,0,9);g.restore();
     ar.hits.push({x,y0:top-120,y1:y+10,p:L.p});

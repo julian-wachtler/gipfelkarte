@@ -2,6 +2,7 @@ import {fmt,num,sleep,store} from '../util.js';
 import {BB,MIRRORS} from '../config.js';
 import {BUF,MUNI,inPoly,muniOf} from '../geo.js';
 import {S,src} from '../state.js';
+import {t} from '../i18n.js';
 import {demCache,demTile,pool,tileXY} from '../dem.js';
 import {renderRoutes} from '../routes.js';
 
@@ -13,21 +14,21 @@ export async function overpass(q,label,ms=90000){
     for(const url of MIRRORS){
       if(deadMirror.has(url))continue;
       const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms),h=new URL(url).host;
-      try{src(label,`${label}: lädt … (${h}${round?', Versuch '+(round+1):''})`);
+      try{src(label,`${t(label)}: ${t('lädt …')} (${h}${round?', '+t('Versuch {n}',{n:round+1}):''})`);
         const r=await fetch(url,{method:'POST',body:new URLSearchParams({data:q}),signal:ac.signal});
         const txt=await r.text();
         if(txt.trimStart().startsWith('{')){const j=JSON.parse(txt);
           if(j.elements&&(j.elements.length||!j.remark))return j.elements;
-          errs.push(`${h}: ${j.remark||'leere Antwort'}`);continue}
+          errs.push(`${h}: ${j.remark||t('leere Antwort')}`);continue}
         const msg=((txt.match(/<strong[^>]*>Error<\/strong>:?([^<]*)/i)||[])[1]||txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,80)).trim();
         errs.push(`${h}: HTTP ${r.status} ${msg}`);
         if(/open64|No such file|database/i.test(msg))deadMirror.add(url);
-      }catch(e){errs.push(`${h}: ${e.name==='AbortError'?'Zeitüberschreitung':e.message}`);if(e.name!=='AbortError'&&url!==MIRRORS[0])deadMirror.add(url)}
+      }catch(e){errs.push(`${h}: ${e.name==='AbortError'?t('Zeitüberschreitung'):e.message}`);if(e.name!=='AbortError'&&url!==MIRRORS[0])deadMirror.add(url)}
       finally{clearTimeout(to)}
     }
     if(MIRRORS.every(u=>deadMirror.has(u)))break;
     const wait=[6,15,30][round];if(!wait)break;
-    for(let i=wait;i>0;i--){src(label,`${label}: Server ausgelastet – neuer Versuch in ${i} s …`);if(S.RT?.state==='load'&&label==='Wege'){S.RT.msg=`OSM-Server ausgelastet – neuer Versuch in ${i} s …`;renderRoutes()}await sleep(1000)}
+    for(let i=wait;i>0;i--){src(label,`${t(label)}: ${t('Server ausgelastet – neuer Versuch in {i} s …',{i})}`);if(S.RT?.state==='load'&&label==='Wege'){S.RT.msg=t('OSM-Server ausgelastet – neuer Versuch in {i} s …',{i});renderRoutes()}await sleep(1000)}
   }
   console.error('Overpass-Fehler:\n'+errs.join('\n'));
   throw new Error(errs.slice(-3).join(' | '));
@@ -56,7 +57,7 @@ export async function loadPeaks(force){
 }
 /* Ersatzquelle: Wikidata (Berge, Gipfel, Hügel im Raum Südtirol) */
 export async function loadPeaksWikidata(){
-  src('Gipfel','Gipfel: OSM-Server überlastet, lade aus Wikidata …');
+  src('Gipfel',t('Gipfel: OSM-Server überlastet, lade aus Wikidata …'));
   const q=`SELECT ?item ?de ?it ?any ?coord ?ele ?wiki WHERE {
     SERVICE wikibase:box { ?item wdt:P625 ?coord.
       bd:serviceParam wikibase:cornerSouthWest "Point(10.38 46.21)"^^geo:wktLiteral.

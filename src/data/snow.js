@@ -1,9 +1,10 @@
 import {sleep,store} from '../util.js';
 import {S,src} from '../state.js';
+import {t} from '../i18n.js';
 
 /* ---------- Schneehöhe (Open-Meteo, Modell) ---------- */
 export async function loadSnow(){
-  src('Snow','Schnee: lädt …');
+  src('Snow',t('Schnee: lädt …'));
   const C=0.05,cells=new Map();
   for(const p of S.peaks){const k=`${Math.round(p.lat/C)*C}|${Math.round(p.lon/C)*C}`;const c=cells.get(k);if(!c||c.ele<p.ele)cells.set(k,{ele:p.ele})}
   const cache=store.get('gk.snow',null),fresh=cache&&Date.now()-cache.t<3*36e5?cache.v:{};
@@ -18,5 +19,5 @@ export async function loadSnow(){
   }
   store.set('gk.snow',{t:cache&&todo.length===0?cache.t:Date.now(),v:fresh});
   for(const p of S.peaks){const k=`${Math.round(p.lat/C)*C}|${Math.round(p.lon/C)*C}`;p.s=fresh[k]??null}
-  src('Snow','Schnee: Open-Meteo-Modell ✓');
+  src('Snow',t('Schnee: Open-Meteo-Modell ✓'));
 }

@@ -5,6 +5,7 @@ import {AV,BZB,BZWMS,DEM,DIFF,STYLES} from './config.js';
 import {MUNI} from './geo.js';
 import {S,climbed,tourFor,ui} from './state.js';
 import {select} from './card.js';
+import {lang,t} from './i18n.js';
 
 /* ---------- Karte ---------- */
 export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STYLES.topo,bounds:[[BZB[0],BZB[1]],[BZB[2],BZB[3]]],
@@ -13,7 +14,10 @@ export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STY
   pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:150,maxTileCacheZoomLevels:6,renderWorldCopies:false});
 /* flüssigeres Ziehen & Zoomen: weiches Ausgleiten, sanfteres Mausrad */
 export const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:13}});
-export const pname=p=>p.name||'Gipfel ohne Namen';
+/* Italienisch: italienischer Name, sonst der deutsche/OSM-Name */
+export const pname=p=>(lang==='it'&&p.it)||p.name||t('Gipfel ohne Namen');
+/* zweiter Name unter dem Titel (der jeweils andere) */
+export const altName=p=>lang==='it'?(p.it&&p.name&&p.name!==p.it?p.name:''):(p.it||'');
 export function visible(){
   const q=$('#q').value.trim().toLowerCase(),ds=new Set(ui.diff);
   return S.peaks.filter(p=>(p.name||ui.unnamed)&&p.ele>=ui.hMin&&p.ele<=ui.hMax
@@ -21,7 +25,7 @@ export function visible(){
     &&(!ds.size||(p.d!=null&&ds.has(p.d)))
     &&(!ui.aval||p.a==null||p.a<=ui.aval)
     &&(ui.snow==='any'||(p.s!=null&&(ui.snow==='yes'?p.s>=5:p.s<5)))
-    &&(!q||pname(p).toLowerCase().includes(q)||p.it.toLowerCase().includes(q)));
+    &&(!q||(p.name||'').toLowerCase().includes(q)||p.it.toLowerCase().includes(q)||pname(p).toLowerCase().includes(q)));
 }
 export const peakGeo=v=>({type:'FeatureCollection',features:(v||visible()).map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lon,p.lat]},
   properties:{id:p.id,name:p.name?pname(p):'',ele:p.ele,c:!!climbed[p.id],pl:!!tourFor(p.id),d:p.d??-1,a:p.a??-1,s:p.s??-1,lbl:p.name?`${p.est?'≈':''}${fmt(p.ele)} m`:''}}))});
@@ -39,10 +43,10 @@ export function colorExpr(){
 }
 export function legend(){
   const it=(c,t)=>`<span><i style="background:${c}"></i>${esc(t)}</span>`;
-  $('#leg').innerHTML=ui.color==='d'?Object.values(DIFF).map(v=>it(v[2],v[0])).join('')
-   :ui.color==='a'?Object.values(AV).map(v=>it(v[1],v[0])).join('')+it('#fff','keine Angabe')
-   :ui.color==='s'?it('#c9b28f','schneefrei')+it('#cfe3ff','wenig')+it('#6fa3e8','~60 cm')+it('#1d4fa8','200 cm+')
-   :it('#d42a20','bestiegen')+it('#2b62c9','geplant')+it('#fff','offen');
+  $('#leg').innerHTML=ui.color==='d'?Object.values(DIFF).map(v=>it(v[2],t(v[0]))).join('')
+   :ui.color==='a'?Object.values(AV).map(v=>it(v[1],t(v[0]))).join('')+it('#fff',t('keine Angabe'))
+   :ui.color==='s'?it('#c9b28f',t('schneefrei'))+it('#cfe3ff',t('wenig'))+it('#6fa3e8','~60 cm')+it('#1d4fa8','200 cm+')
+   :it('#d42a20',t('bestiegen'))+it('#2b62c9',t('geplant'))+it('#fff',t('offen'));
   $('#mleg').innerHTML=ui.color==='h'?'':$('#leg').innerHTML;
 }
 export function paint(){

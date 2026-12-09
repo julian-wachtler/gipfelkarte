@@ -5,6 +5,7 @@ import {refresh} from './list.js';
 import {select} from './card.js';
 import {setRoutesGeo} from './routes.js';
 import {startAR} from './ar.js';
+import {t} from './i18n.js';
 
 /* ---------- Mobile-Layout: Sheets, Snap-Punkte, Kartenabstand ---------- */
 export const MQ=matchMedia('(max-width:700px)');
@@ -20,7 +21,7 @@ export function updatePad(){
   map.setPadding(isM()?{top:$('#mtop').offsetHeight,bottom:b,left:0,right:0}:{top:0,bottom:0,left:0,right:0});
 }
 export function setSnap(s){
-  S.snap=s;const p=$('#panel');p.dataset.snap=s;if(S.peaks.length)$('#mStat').textContent.startsWith('Nach oben')||$('#mStat').textContent.startsWith('Tippen')?refresh():0;
+  S.snap=s;const p=$('#panel');p.dataset.snap=s;if(S.peaks.length&&[t('Nach oben ziehen für die Liste'),t('Tippen für Details')].includes($('#mStat').textContent))refresh();
   if(!isM()){p.style.height='';updatePad();return}
   p.style.height=SNAP[s]()+'px';
   $('#fab').classList.toggle('hide',s==='full');
@@ -89,14 +90,14 @@ $('#mfOpen').onclick=openFilters;$('#fsX').onclick=closeFilters;$('#scrim').oncl
 $('#fsGo').onclick=()=>{closeFilters();if(S.snap==='peek')setSnap('half')};
 $('#fsReset').onclick=()=>$('#tReset').click();
 $('#fAR').onclick=startAR;
-$('#fLoc').onclick=()=>{try{geo.trigger()}catch{status('Standort nicht verfügbar.')}};
+$('#fLoc').onclick=()=>{try{geo.trigger()}catch{status(t('Standort nicht verfügbar.'))}};
 $('#fSat').onclick=()=>$('#tSat').click();
 $('#f3d').onclick=()=>$('#t3d').click();
 $('#fN').onclick=()=>map.easeTo({bearing:0,duration:700});
 map.on('rotate',()=>{const b=map.getBearing();$('#fNi').style.transform=`rotate(${-b}deg)`;$('#fN').classList.toggle('on',Math.abs(b)>2)});
 MQ.addEventListener('change',layout);
 addEventListener('resize',()=>{if(isM()&&!$('#panel').classList.contains('drag'))setSnap(S.snap)});
-geo.on('error',()=>status('Standort nicht verfügbar (braucht https und Freigabe).'));
+geo.on('error',()=>status(t('Standort nicht verfügbar (braucht https und Freigabe).')));
 
 
 }

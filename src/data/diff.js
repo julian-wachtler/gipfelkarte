@@ -2,15 +2,16 @@ import {store} from '../util.js';
 import {BB} from '../config.js';
 import {distM} from '../geo.js';
 import {S,src} from '../state.js';
+import {t} from '../i18n.js';
 import {overpass} from './peaks.js';
 
 /* ---------- Schwierigkeit aus Wegen am Gipfel ---------- */
 export const SAC={hiking:1,mountain_hiking:2,demanding_mountain_hiking:3,alpine_hiking:4,demanding_alpine_hiking:5,difficult_alpine_hiking:6};
 export const easy=r=>r===7?4.5:r===8?9:r;
 export async function loadDiff(force){
-  if(S.peakSrc==='static'&&S.peaks.some(p=>p.d!=null)){for(const p of S.peaks)p.d??=0;src('Diff','Schwierigkeit: aus OSM-Wegen (vorberechnet) ✓');return}
+  if(S.peakSrc==='static'&&S.peaks.some(p=>p.d!=null)){for(const p of S.peaks)p.d??=0;src('Diff',t('Schwierigkeit: aus OSM-Wegen (vorberechnet) ✓'));return}
   const c=store.get('gk.diff2',null);
-  if(!force&&c&&Date.now()-c.t<14*864e5){for(const p of S.peaks)p.d=c.m[p.id]??0;src('Diff','Schwierigkeit: aus OSM-Wegen ✓');return}
+  if(!force&&c&&Date.now()-c.t<14*864e5){for(const p of S.peaks)p.d=c.m[p.id]??0;src('Diff',t('Schwierigkeit: aus OSM-Wegen ✓'));return}
   const el=await overpass(`[out:json][timeout:170];node["natural"="peak"](${BB})->.p;way(around.p:100)["highway"~"^(path|footway|track|via_ferrata|steps|bridleway)$"]->.w;.w out body;node(w.w)(around.p:100);out skel;`,'Diff',190000);
   const near=new Map(),grid=new Map(),G=0.003,key=(x,y)=>`${Math.floor(x/G)},${Math.floor(y/G)}`;
   for(const p of S.peaks)(grid.get(key(p.lon,p.lat))||grid.set(key(p.lon,p.lat),[]).get(key(p.lon,p.lat))).push(p);
@@ -24,5 +25,5 @@ export async function loadDiff(force){
         if(distM(p.lon,p.lat,nd.lon,nd.lat)<=100&&(best[p.id]==null||easy(r)<easy(best[p.id])))best[p.id]=r}}
   for(const p of S.peaks)p.d=best[p.id]??0;
   store.set('gk.diff2',{t:Date.now(),m:Object.fromEntries(S.peaks.map(p=>[p.id,p.d]))});
-  src('Diff','Schwierigkeit: aus OSM-Wegen ✓');
+  src('Diff',t('Schwierigkeit: aus OSM-Wegen ✓'));
 }

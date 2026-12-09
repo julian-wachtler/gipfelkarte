@@ -15,7 +15,9 @@ import {init as initControls} from './controls.js';
 import {init as initTours} from './tours.js';
 import {init as initPano} from './panorama.js';
 import {status} from './state.js';
+import {t,translateDom} from './i18n.js';
 
+translateDom();
 initMap();
 initCard();
 initAR();
@@ -28,5 +30,5 @@ initControls();
 if(import.meta.env.PROD&&'serviceWorker'in navigator){
   addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Service Worker:',e)));
 }
-addEventListener('offline',()=>status('Offline – Karte und Daten aus dem Speicher, Wetter und Wege brauchen Netz.'));
-addEventListener('online',()=>status('Wieder online.'));
+addEventListener('offline',()=>status(t('Offline – Karte und Daten aus dem Speicher, Wetter und Wege brauchen Netz.')));
+addEventListener('online',()=>status(t('Wieder online.')));

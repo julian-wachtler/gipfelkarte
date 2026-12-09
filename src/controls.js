@@ -9,6 +9,7 @@ import {select} from './card.js';
 import {loadAll} from './data/load.js';
 import {startAR} from './ar.js';
 import {activeFilters,fitPad,layout} from './mobile.js';
+import {lang,setLang,t} from './i18n.js';
 
 /* ---------- Bedienung ---------- */
 export function syncUi(){
@@ -25,8 +26,9 @@ export const set=(k,v,fn)=>{ui[k]=v;saveUi();syncUi();(fn||refresh)()};
 export const hs=e=>{let a=+$('#hMin').value,b=+$('#hMax').value;if(a>b){if(e.target.id==='hMin')a=b;else b=a}ui.hMin=a;ui.hMax=b;saveUi();syncUi();refresh()};
 
 export function init(){
-$('#tal').innerHTML='<option value="-1">alle Täler</option>'+GEO.tals.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
-$('#diff').innerHTML=[1,2,3,4,5,6,7,8,0].map(k=>`<button data-d="${k}" aria-pressed="false"><i style="background:${DIFF[k][2]}"></i>${esc(DIFF[k][0])}${k===0?' kein Weg':k===8?' unbewertet':''}</button>`).join('');
+$('#tal').innerHTML=`<option value="-1">${t('alle Täler')}</option>`+GEO.tals.map((x,i)=>`<option value="${i}">${esc(t(x))}</option>`).join('');
+$('#diff').innerHTML=[1,2,3,4,5,6,7,8,0].map(k=>`<button data-d="${k}" aria-pressed="false" title="${esc(t(DIFF[k][1]))}"><i style="background:${DIFF[k][2]}"></i>${esc(t(DIFF[k][0]))}${k===0?' '+t('kein Weg'):k===8?' '+t('unbewertet'):''}</button>`).join('');
+$('#lang').value=lang;$('#lang').onchange=e=>setLang(e.target.value);
 $('#hMin').oninput=hs;$('#hMax').oninput=hs;
 $('#tal').onchange=e=>{set('tal',+e.target.value,()=>{refresh();talLayer();
   if(ui.tal>=0){const b=bbox(MUNI.filter(m=>m.t===ui.tal).flatMap(m=>m.g));map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:fitPad(),pitch:ui.d3?45:0,duration:1500})}})};
@@ -48,7 +50,7 @@ $('#arOpen').onclick=startAR;
 $('#reload').onclick=()=>loadAll(true);
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(climbed,null,2)],{type:'application/json'}));a.download='gipfelbuch.json';a.click()};
 $('#impB').onclick=()=>$('#imp').click();
-$('#imp').onchange=async e=>{try{Object.assign(climbed,JSON.parse(await e.target.files[0].text()));saveClimbed();refresh()}catch{status('Datei konnte nicht gelesen werden.')}};
+$('#imp').onchange=async e=>{try{Object.assign(climbed,JSON.parse(await e.target.files[0].text()));saveClimbed();refresh()}catch{status(t('Datei konnte nicht gelesen werden.'))}};
 syncUi();layout();
 loadAll(false);
 }

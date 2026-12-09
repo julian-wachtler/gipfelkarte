@@ -17,113 +17,114 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 </head>
 <body>
-<div id="map" aria-label="Karte von Südtirol"></div>
+<div id="map" aria-label="Karte von Südtirol" data-ta="aria-label"></div>
 <div class="probe" id="probe"></div>
 <div class="mtop" id="mtop">
   <label class="msearch" id="msearch">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-    <input type="search" id="mq" placeholder="Gipfel in Südtirol suchen" autocomplete="off" enterkeyhint="search" aria-label="Gipfel suchen">
-    <button id="mqx" type="button" aria-label="Suche leeren">×</button>
+    <input type="search" id="mq" placeholder="Gipfel in Südtirol suchen" autocomplete="off" enterkeyhint="search" aria-label="Gipfel suchen" data-ta="placeholder,aria-label">
+    <button id="mqx" type="button" aria-label="Suche leeren" data-ta="aria-label">×</button>
   </label>
-  <button class="mfbtn" id="mfOpen" aria-label="Filter öffnen">
+  <button class="mfbtn" id="mfOpen" aria-label="Filter öffnen" data-ta="aria-label">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
     <span id="mfN"></span></button>
 </div>
 <div class="fab" id="fab">
-  <button id="fN" aria-label="Nach Norden ausrichten" class="nb"><svg id="fNi" width="22" height="22" viewBox="0 0 24 24"><path d="M12 3l4 9h-8z" fill="#d42a20"/><path d="M12 21l-4-9h8z" fill="currentColor" opacity=".45"/></svg></button>
-  <button id="f3d" aria-label="3D-Ansicht" aria-pressed="true">3D</button>
-  <button id="fSat" aria-label="Satellitenbild" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
-  <button id="fLoc" aria-label="Mein Standort"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-  <button id="fAR" class="red" aria-label="Kamera-Gipfelsucher"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button id="fN" aria-label="Nach Norden ausrichten" class="nb" data-ta="aria-label"><svg id="fNi" width="22" height="22" viewBox="0 0 24 24"><path d="M12 3l4 9h-8z" fill="#d42a20"/><path d="M12 21l-4-9h8z" fill="currentColor" opacity=".45"/></svg></button>
+  <button id="f3d" aria-label="3D-Ansicht" aria-pressed="true" data-ta="aria-label">3D</button>
+  <button id="fSat" aria-label="Satellitenbild" aria-pressed="true" data-ta="aria-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button id="fLoc" aria-label="Mein Standort" data-ta="aria-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button id="fAR" class="red" aria-label="Kamera-Gipfelsucher" data-ta="aria-label"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 </div>
 <div class="scrim" id="scrim"></div>
-<div class="fsheet" id="fsheet" role="dialog" aria-label="Filter">
-  <div class="fsh"><b>Filter</b><button id="fsReset">Zurücksetzen</button><button id="fsX" aria-label="Schließen">×</button></div>
+<div class="fsheet" id="fsheet" role="dialog" aria-label="Filter" data-ta="aria-label">
+  <div class="fsh"><b data-t>Filter</b><button id="fsReset" data-t>Zurücksetzen</button><button id="fsX" aria-label="Schließen" data-ta="aria-label">×</button></div>
   <div class="fbody" id="fbody"></div>
   <div class="fsf"><button id="fsGo">Gipfel anzeigen</button></div>
 </div>
 
 <aside class="panel" id="panel">
-  <button class="grip" id="grip" aria-label="Liste ein-/ausklappen"></button>
+  <button class="grip" id="grip" aria-label="Liste ein-/ausklappen" data-ta="aria-label"></button>
   <div class="mhd" id="mhd"><div><b id="mCount">–</b><span id="mStat"></span></div><div class="leg" id="mleg"></div></div>
   <div class="ph">
     <h1>Gipfelkarte <b>Südtirol</b></h1>
-    <p>Alle Gipfel innerhalb der Landesgrenze · dein Gipfelbuch</p>
+    <p data-t>Alle Gipfel innerhalb der Landesgrenze · dein Gipfelbuch</p>
     <div class="stats">
-      <div><span class="num" id="sCount">0</span><small>bestiegen</small></div>
-      <div><span class="num" id="sMax">–</span><small>höchster</small></div>
-      <div><span class="num" id="sAll">0</span><small>Gipfel gefiltert</small></div>
+      <div><span class="num" id="sCount">0</span><small data-t>bestiegen</small></div>
+      <div><span class="num" id="sMax">–</span><small data-t>höchster</small></div>
+      <div><span class="num" id="sAll">0</span><small data-t>Gipfel gefiltert</small></div>
     </div>
   </div>
   <div class="ctl">
-    <input type="search" id="q" placeholder="Gipfel suchen … (z. B. Ortler, Hirzer)" autocomplete="off">
+    <input type="search" id="q" placeholder="Gipfel suchen … (z. B. Ortler, Hirzer)" autocomplete="off" aria-label="Gipfel suchen" data-ta="placeholder,aria-label">
     <div>
-      <div class="lab">Höhe <b id="hO"></b></div>
-      <div class="dual"><input type="range" id="hMin" min="500" max="4000" step="50" aria-label="Mindesthöhe"><input type="range" id="hMax" min="500" max="4000" step="50" aria-label="Maximalhöhe"></div>
+      <div class="lab"><span data-t>Höhe</span> <b id="hO"></b></div>
+      <div class="dual"><input type="range" id="hMin" min="500" max="4000" step="50" aria-label="Mindesthöhe" data-ta="aria-label"><input type="range" id="hMax" min="500" max="4000" step="50" aria-label="Maximalhöhe" data-ta="aria-label"></div>
     </div>
     <div class="two">
-      <label><div class="lab">Tal</div><select id="tal"></select></label>
-      <label><div class="lab">Lawinengefahr</div><select id="aval">
-        <option value="0">alle</option><option value="1">max. Stufe 1</option><option value="2">max. Stufe 2</option><option value="3">max. Stufe 3</option></select></label>
+      <label><div class="lab" data-t>Tal</div><select id="tal"></select></label>
+      <label><div class="lab" data-t>Lawinengefahr</div><select id="aval">
+        <option value="0" data-t>alle</option><option value="1" data-t>max. Stufe 1</option><option value="2" data-t>max. Stufe 2</option><option value="3" data-t>max. Stufe 3</option></select></label>
     </div>
     <div class="two">
-      <label><div class="lab">Schnee am Gipfel</div><select id="snow">
-        <option value="any">egal</option><option value="yes">Schnee liegt</option><option value="no">schneefrei</option></select></label>
-      <label><div class="lab">Färben nach</div><select id="color">
-        <option value="h">Gipfelbuch</option><option value="d">Schwierigkeit</option><option value="a">Lawinengefahr</option><option value="s">Schneehöhe</option></select></label>
+      <label><div class="lab" data-t>Schnee am Gipfel</div><select id="snow">
+        <option value="any" data-t>egal</option><option value="yes" data-t>Schnee liegt</option><option value="no" data-t>schneefrei</option></select></label>
+      <label><div class="lab" data-t>Färben nach</div><select id="color">
+        <option value="h" data-t>Gipfelbuch</option><option value="d" data-t>Schwierigkeit</option><option value="a" data-t>Lawinengefahr</option><option value="s" data-t>Schneehöhe</option></select></label>
     </div>
     <div class="leg" id="leg"></div>
-    <details class="f" id="dDiff"><summary>Schwierigkeit (Normalweg)</summary><div><div class="tg" id="diff"></div></div></details>
+    <details class="f" id="dDiff"><summary data-t>Schwierigkeit (Normalweg)</summary><div><div class="tg" id="diff"></div></div></details>
     <div class="tg">
-      <button id="tOnly" aria-pressed="false">Nur bestiegene</button>
-      <button id="tNo" aria-pressed="false">Auch unbenannte</button>
-      <button id="tHuts" aria-pressed="true">Hütten</button>
+      <button id="tOnly" aria-pressed="false" data-t>Nur bestiegene</button>
+      <button id="tNo" aria-pressed="false" data-t>Auch unbenannte</button>
+      <button id="tHuts" aria-pressed="true" data-t>Hütten</button>
       <button id="t3d" aria-pressed="true">3D</button>
-      <button id="tSat" aria-pressed="true">Satellit</button>
-      <button id="tRnd">Zufallsgipfel</button>
-      <button id="tReset">Filter zurücksetzen</button>
+      <button id="tSat" aria-pressed="true" data-t>Satellit</button>
+      <button id="tRnd" data-t>Zufallsgipfel</button>
+      <button id="tReset" data-t>Filter zurücksetzen</button>
     </div>
+    <label class="langsel"><div class="lab" data-t>Sprache · Lingua · Language</div><select id="lang"><option value="de">Deutsch</option><option value="it">Italiano</option><option value="en">English</option></select></label>
   </div>
   <ul class="list" id="list"></ul>
   <div class="pf">
     <div class="src" id="src"></div>
-    <button id="reload">Daten neu laden</button>
+    <button id="reload" data-t>Daten neu laden</button>
   </div>
 </aside>
 
 <section class="page" id="pTours" role="tabpanel" aria-labelledby="nav-tours" hidden>
   <div class="pgin">
-    <header class="pgh"><h2>Touren</h2><p id="toursSub"></p></header>
+    <header class="pgh"><h2 data-t>Touren</h2><p id="toursSub"></p></header>
     <div id="tours"></div>
   </div>
 </section>
 <section class="page" id="pBook" role="tabpanel" aria-labelledby="nav-book" hidden>
   <div class="pgin">
-    <header class="pgh"><h2>Gipfelbuch</h2><p id="bookSub"></p></header>
+    <header class="pgh"><h2 data-t>Gipfelbuch</h2><p id="bookSub"></p></header>
     <div id="bookBody"></div>
-    <div class="bookio"><button id="exp">Gipfelbuch exportieren</button><button id="impB">importieren</button><input type="file" id="imp" accept=".json" hidden></div>
+    <div class="bookio"><button id="exp" data-t>Gipfelbuch exportieren</button><button id="impB" data-t>importieren</button><input type="file" id="imp" accept=".json" hidden></div>
   </div>
 </section>
-<nav class="appnav" id="appnav" role="tablist" aria-label="Ansicht">
-  <button role="tab" id="nav-map" data-view="map" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-13 4 7 2-3 6 9z"/></svg><span>Karte</span></button>
-  <button role="tab" id="nav-tours" data-view="tours" aria-selected="false" aria-controls="pTours"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Touren</span><i class="badge" id="tabTn"></i></button>
-  <button role="tab" id="nav-book" data-view="book" aria-selected="false" aria-controls="pBook"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span>Gipfelbuch</span></button>
+<nav class="appnav" id="appnav" role="tablist" aria-label="Ansicht" data-ta="aria-label">
+  <button role="tab" id="nav-map" data-view="map" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-13 4 7 2-3 6 9z"/></svg><span data-t>Karte</span></button>
+  <button role="tab" id="nav-tours" data-view="tours" aria-selected="false" aria-controls="pTours"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-t>Touren</span><i class="badge" id="tabTn"></i></button>
+  <button role="tab" id="nav-book" data-view="book" aria-selected="false" aria-controls="pBook"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span data-t>Gipfelbuch</span></button>
 </nav>
 
-<button class="arbtn" id="arOpen" aria-label="Kamera-Gipfelsucher öffnen" title="Kamera-Gipfelsucher">
+<button class="arbtn" id="arOpen" aria-label="Kamera-Gipfelsucher öffnen" title="Kamera-Gipfelsucher" data-ta="aria-label,title">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-<div class="ar" id="ar" role="dialog" aria-label="Kamera-Gipfelsucher">
+<div class="ar" id="ar" role="dialog" aria-label="Kamera-Gipfelsucher" data-ta="aria-label">
   <video id="arv" playsinline muted autoplay></video>
   <canvas id="arc"></canvas>
-  <div class="arh"><b id="arHd">–</b><span id="arPos"></span><button id="arRe" title="Kompass-Korrektur zurücksetzen">Reset</button><button id="arX" aria-label="Schließen">×</button></div>
-  <div class="arf"><span>Bildwinkel</span><input type="range" id="arFov" min="30" max="90" step="1" aria-label="Bildwinkel"><span>Seitlich wischen = Kompass korrigieren</span></div>
+  <div class="arh"><b id="arHd">–</b><span id="arPos"></span><button id="arRe" title="Kompass-Korrektur zurücksetzen" data-ta="title">Reset</button><button id="arX" aria-label="Schließen" data-ta="aria-label">×</button></div>
+  <div class="arf"><span data-t>Bildwinkel</span><input type="range" id="arFov" min="30" max="90" step="1" aria-label="Bildwinkel" data-ta="aria-label"><span data-t>Seitlich wischen = Kompass korrigieren</span></div>
   <div class="armsg" id="arMsg"></div>
 </div>
 <section class="card" id="card" aria-live="polite"></section>
 <div class="pano" id="pano" role="dialog" aria-modal="true" aria-labelledby="panoT" hidden>
-  <div class="panoh"><div><b id="panoT"></b><span id="panoS"></span></div><button id="panoX" type="button" aria-label="Panorama schließen">×</button></div>
-  <div class="panosc" id="panoSc"><canvas id="panoC" aria-label="Panorama mit Gipfelnamen"></canvas></div>
-  <div class="panof"><span>Seitlich wischen zum Umsehen · Gipfel antippen für Details</span><span id="panoEx"></span></div>
+  <div class="panoh"><div><b id="panoT"></b><span id="panoS"></span></div><button id="panoX" type="button" aria-label="Panorama schließen" data-ta="aria-label">×</button></div>
+  <div class="panosc" id="panoSc"><canvas id="panoC" aria-label="Panorama mit Gipfelnamen" data-ta="aria-label"></canvas></div>
+  <div class="panof"><span data-t>Seitlich wischen zum Umsehen · Gipfel antippen für Details</span><span id="panoEx"></span></div>
   <div class="armsg" id="panoMsg"></div>
 </div>
 <div class="status" id="status"></div>

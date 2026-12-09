@@ -1,16 +1,19 @@
 import {AVAL_BUL,AVAL_REG,AVV} from '../config.js';
 import {bbox,inPoly} from '../geo.js';
 import {S,src} from '../state.js';
+import {LOC,lang,t} from '../i18n.js';
 
 /* ---------- Lawinengefahr (Euregio) ---------- */
 export async function loadAval(){
-  src('Aval','Lawinen: lädt …');
+  src('Aval',t('Lawinen: lädt …'));
   const today=new Date().toISOString().slice(0,10);
   const rj=await(await fetch(AVAL_REG)).json();
   const regs=rj.features.filter(f=>{const p=f.properties||{};return(!p.start_date||p.start_date<=today)&&(!p.end_date||p.end_date>today)})
     .map(f=>{const g=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return{id:f.properties.id,g,bb:bbox(g)}});
-  let bul=null;for(const u of AVAL_BUL){try{const r=await fetch(u);if(r.ok){bul=await r.json();break}}catch{}}
-  if(!bul)throw new Error('Lagebericht nicht erreichbar');
+  /* Bericht in der eingestellten Sprache (Regionsnamen), sonst Deutsch */
+  const urls=lang==='de'?AVAL_BUL:[...AVAL_BUL.map(u=>u.replace('_de_',`_${lang}_`)),...AVAL_BUL];
+  let bul=null;for(const u of urls){try{const r=await fetch(u);if(r.ok){bul=await r.json();break}}catch{}}
+  if(!bul)throw new Error(t('Lagebericht nicht erreichbar'));
   const byReg={},names={};let pub='';
   for(const b of bul.bulletins||[]){pub=b.publicationTime||pub;
     const end=b.validTime?.endTime;if(end&&new Date(end)<new Date())continue;
@@ -27,5 +30,5 @@ export async function loadAval(){
       mx=mx==null?v:Math.max(mx,v)}
     p.a=mx;p.ar=names[reg.id]||'';if(mx!=null)n++;
   }
-  src('Aval',n?`Lawinen: Euregio-Bericht vom ${new Date(pub).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})} ✓`:'Lawinen: derzeit kein gültiger Bericht');
+  src('Aval',n?t('Lawinen: Euregio-Bericht vom {d} ✓',{d:new Date(pub).toLocaleString(LOC,{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}):t('Lawinen: derzeit kein gültiger Bericht'));
 }

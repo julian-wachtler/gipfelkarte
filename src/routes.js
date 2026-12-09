@@ -9,6 +9,7 @@ import {demLoad,eleAt} from './dem.js';
 import {fitPad} from './mobile.js';
 import {gpxName,toGpx} from './gpx.js';
 import {compactRoute,sameRoute} from './tourdata.js';
+import {dec,t} from './i18n.js';
 
 /* ---------- Aufstiege: Wegenetz aus OSM + Routing mit Gehzeit (DIN 33466) ---------- */
 export const RCOL=['#d42a20','#2b62c9','#1f8a4c','#e07a1f','#8a45b0'];
@@ -16,6 +17,8 @@ export const CAR=/^(unclassified|tertiary|secondary|primary|residential|living_s
 export const FOOT=/^(path|footway|track|steps|bridleway|via_ferrata|pedestrian)$/;
 export const din=(len,up,dn)=>{const h=len/4000,v=up/300+dn/500;return Math.max(h,v)+Math.min(h,v)/2};
 export const fmtT=h=>{const m=Math.round(h*60);return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
+/* Kurzinfo einer Route: Gehzeit · Höhenmeter · Länge · Schwierigkeit · Wegnummern */
+export const routeMeta=r=>[fmtT(r.t)+' h','↑ '+fmt(r.up)+' '+t('Hm'),dec(r.km)+' km',r.diff?t(DIFF[r.diff][0]):'',r.refs?.length?t('Weg')+' '+r.refs.join(', '):''].filter(Boolean).join(' · ');
 export class Heap{constructor(){this.a=[]}get size(){return this.a.length}
   push(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p}}
   pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let m=i;const L=2*i+1,R=L+1;
@@ -23,7 +26,7 @@ export class Heap{constructor(){this.a=[]}get size(){return this.a.length}
 
 export async function computeRoutes(p,say){
   const R=5000,ll=`${p.lat},${p.lon}`;
-  say('Lade Wegenetz aus OpenStreetMap …');
+  say(t('Lade Wegenetz aus OpenStreetMap …'));
   const el=await overpass(`[out:json][timeout:60];(way(around:${R},${ll})["highway"~"^(path|footway|track|steps|bridleway|via_ferrata|pedestrian|unclassified|tertiary|secondary|primary|residential|living_street|service|tertiary_link|secondary_link)$"];node(around:${R},${ll})["aerialway"="station"];nwr(around:${R},${ll})["amenity"="parking"];node(around:${R+2500},${ll})["place"~"^(town|village|hamlet|locality|isolated_dwelling)$"];);out geom;`,'Wege',90000);
   const N=new Map(),pois=[],places=[];
   const node=(id,g)=>{let n=N.get(id);if(!n){n={id,lon:g.lon,lat:g.lat,adj:[],car:false,foot:false,ele:0};N.set(id,n)}return n};
@@ -47,18 +50,18 @@ export async function computeRoutes(p,say){
       if(t.place)places.push({name,lon,lat});else pois.push({kind:t.aerialway?'lift':'park',name,lon,lat});
     }
   }
-  if(!N.size)throw new Error('Keine Wege rund um den Gipfel gefunden.');
-  say('Lade Geländemodell …');
+  if(!N.size)throw new Error(t('Keine Wege rund um den Gipfel gefunden.'));
+  say(t('Lade Geländemodell …'));
   const dl=R/111000+0.01,dn=dl/Math.cos(p.lat*Math.PI/180);
   await demLoad(p.lon-dn,p.lat-dl,p.lon+dn,p.lat+dl,12);
   for(const n of N.values())n.ele=eleAt(n.lon,n.lat,12)??0;
   const all=[...N.values()];
   for(const q of pois){let b=null,bd=80;for(const n of all){const d=distM(q.lon,q.lat,n.lon,n.lat);if(d<bd){bd=d;b=n}}if(b)b.poi=q}
-  say('Berechne Aufstiege …');
+  say(t('Berechne Aufstiege …'));
   const S={lon:p.lon,lat:p.lat,ele:p.ele,adj:[]};
   let near=all.filter(n=>n.foot&&distM(p.lon,p.lat,n.lon,n.lat)<150);
   if(!near.length){const f=all.filter(n=>n.foot).map(n=>[distM(p.lon,p.lat,n.lon,n.lat),n]).sort((a,b)=>a[0]-b[0]);if(f[0]&&f[0][0]<400)near=[f[0][1]]}
-  if(!near.length)throw new Error('Kein markierter Weg führt bis zum Gipfel (laut OSM weglos oder Kletterei).');
+  if(!near.length)throw new Error(t('Kein markierter Weg führt bis zum Gipfel (laut OSM weglos oder Kletterei).'));
   for(const n of near)S.adj.push([n,{len:distM(p.lon,p.lat,n.lon,n.lat),r:0,ref:'',foot:true}]);
   const dist=new Map([[S,0]]),prev=new Map(),H=new Heap(),starts=[];H.push(0,S);
   while(H.size){
@@ -78,7 +81,7 @@ export async function computeRoutes(p,say){
       for(const x of String(w.ref).split(';'))if(x&&!refs.includes(x))refs.push(x);
       prof.push([len,b.ele])}
     const pl=places.map(q=>[distM(q.lon,q.lat,s.lon,s.lat),q]).filter(x=>x[1].name&&x[0]<3500).sort((a,b)=>a[0]-b[0])[0];
-    const from=s.poi?.kind==='lift'?`Seilbahn ${s.poi.name||'(Station)'}`:s.poi?.kind==='park'?`Parkplatz ${s.poi.name||(pl?pl[1].name:'')}`.trim():pl?`ab ${pl[1].name}`:'ab Straße';
+    const from=s.poi?.kind==='lift'?`${t('Seilbahn')} ${s.poi.name||t('(Station)')}`:s.poi?.kind==='park'?`${t('Parkplatz')} ${s.poi.name||(pl?pl[1].name:'')}`.trim():pl?t('ab {place}',{place:pl[1].name}):t('ab Straße');
     return{s,edges:new Set(edges),len,up,dn,t:din(len,up,dn),diff,refs:refs.slice(0,4),from,startEle:Math.round(s.ele),prof,
       coords:path.map(n=>[n.lon,n.lat])};
   }).filter(c=>c.len>300&&c.up>60).sort((a,b)=>a.t-b.t);
@@ -103,38 +106,38 @@ export function profileSvg(r){
   const P=r.prof,mx=P[P.length-1][0]||1,lo=Math.min(...P.map(x=>x[1])),hi=Math.max(...P.map(x=>x[1])),rg=Math.max(50,hi-lo);
   const pts=P.map(([d,e])=>`${(d/mx*300).toFixed(1)},${(78-(e-lo)/rg*70).toFixed(1)}`).join(' ');
   return`<div class="prof"><div class="pl"><span>${fmt(hi)} m</span><span>${fmt(lo)} m</span></div>
-    <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Höhenprofil"><polygon points="0,80 ${pts} 300,80" fill="${r.col}" opacity=".18"/>
+    <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="${t('Höhenprofil')}"><polygon points="0,80 ${pts} 300,80" fill="${r.col}" opacity=".18"/>
     <polyline points="${pts}" fill="none" stroke="${r.col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-    <div class="pl2"><span>${esc(r.from)}</span><span>${(r.km).toFixed(1).replace('.',',')} km</span></div></div>`;
+    <div class="pl2"><span>${esc(r.from)}</span><span>${dec(r.km)} km</span></div></div>`;
 }
 export function renderRoutes(){
   const el=$('#rt');if(!el||!S.sel)return;
-  if(!S.RT||S.RT.pid!==S.sel.id){el.innerHTML=`<button class="rbtn" id="rtGo">Aufstiege mit Gehzeit anzeigen</button>`;return}
-  if(S.RT.state==='load'){el.innerHTML=`<div class="rmsg">${esc(S.RT.msg||'Suche Wege …')}</div>`;return}
-  if(S.RT.state==='err'){el.innerHTML=`<div class="rmsg">${esc(S.RT.msg)}</div><button class="rbtn" id="rtGo">Nochmal versuchen</button>`;return}
+  if(!S.RT||S.RT.pid!==S.sel.id){el.innerHTML=`<button class="rbtn" id="rtGo">${t('Aufstiege mit Gehzeit anzeigen')}</button>`;return}
+  if(S.RT.state==='load'){el.innerHTML=`<div class="rmsg">${esc(S.RT.msg||t('Suche Wege …'))}</div>`;return}
+  if(S.RT.state==='err'){el.innerHTML=`<div class="rmsg">${esc(S.RT.msg)}</div><button class="rbtn" id="rtGo">${t('Nochmal versuchen')}</button>`;return}
   const r=S.RT.list[S.RT.sel];
-  el.innerHTML=`<h3>Aufstiege</h3>`+S.RT.list.map((x,i)=>`<button class="rr ${S.RT.sel===i?'on':''}" data-r="${i}"><i style="background:${x.col}">${x.letter}</i>
-    <span><b>${esc(x.from)}</b><small>${esc([fmtT(x.t)+' h','↑ '+fmt(x.up)+' Hm',x.km.toFixed(1).replace('.',',')+' km',x.diff?DIFF[x.diff][0]:'',x.refs.length?'Weg '+x.refs.join(', '):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')
-    +(r?profileSvg(r)+`<button class="rbtn gpx" id="rtGpx">GPX von Route ${r.letter} herunterladen</button>`
-      +(tourFor(S.sel.id)?(sameRoute(tourFor(S.sel.id).route,compactRoute(r))?`<p class="rsaved">✓ Route ${r.letter} ist für deine Tour gemerkt</p>`:`<button class="rbtn gpx" id="rtSave">Route ${r.letter} für meine Tour merken</button>`):''):'')+`<p class="note">Gehzeit nach DIN 33466 (4 km/h, 300 Hm/h auf, 500 Hm/h ab) ohne Pausen, berechnet aus OSM-Wegen und Geländemodell. Start ab ${r?fmt(r.startEle):''} m.</p>`;
+  el.innerHTML=`<h3>${t('Aufstiege')}</h3>`+S.RT.list.map((x,i)=>`<button class="rr ${S.RT.sel===i?'on':''}" data-r="${i}"><i style="background:${x.col}">${x.letter}</i>
+    <span><b>${esc(x.from)}</b><small>${esc(routeMeta(x))}</small></span></button>`).join('')
+    +(r?profileSvg(r)+`<button class="rbtn gpx" id="rtGpx">${t('GPX von Route {r} herunterladen',{r:r.letter})}</button>`
+      +(tourFor(S.sel.id)?(sameRoute(tourFor(S.sel.id).route,compactRoute(r))?`<p class="rsaved">${t('✓ Route {r} ist für deine Tour gemerkt',{r:r.letter})}</p>`:`<button class="rbtn gpx" id="rtSave">${t('Route {r} für meine Tour merken',{r:r.letter})}</button>`):''):'')+`<p class="note">${esc(t('Gehzeit nach DIN 33466 (4 km/h, 300 Hm/h auf, 500 Hm/h ab) ohne Pausen, berechnet aus OSM-Wegen und Geländemodell. Start ab {m} m.',{m:r?fmt(r.startEle):''}))}</p>`;
 }
 export async function findRoutes(p){
-  S.RT={pid:p.id,state:'load',msg:'Suche Wege …'};renderRoutes();
+  S.RT={pid:p.id,state:'load',msg:t('Suche Wege …')};renderRoutes();
   try{
     const list=await computeRoutes(p,m=>{if(S.RT?.pid===p.id){S.RT.msg=m;renderRoutes()}});
     if(S.RT?.pid!==p.id)return;
-    if(!list.length)throw new Error('Keine Aufstiege von Straße, Parkplatz oder Seilbahn gefunden.');
+    if(!list.length)throw new Error(t('Keine Aufstiege von Straße, Parkplatz oder Seilbahn gefunden.'));
     S.RT={pid:p.id,state:'ok',list,sel:0};setRoutesGeo();
     const b=list.flatMap(r=>r.coords).reduce((a,[x,y])=>[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)],[1e9,1e9,-1e9,-1e9]);
     map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:fitPad(),pitch:ui.d3?50:0,duration:1600});
   }catch(e){if(S.RT?.pid!==p.id)return;
-    S.RT={pid:p.id,state:'err',msg:/HTTP|Zeitüberschreitung|fetch|open64/.test(e.message)?'OSM-Server nach mehreren Versuchen nicht erreichbar ('+e.message.slice(0,160)+'). Bitte später nochmal.':e.message}}
+    S.RT={pid:p.id,state:'err',msg:(/HTTP|fetch|open64/.test(e.message)||e.message.includes(t('Zeitüberschreitung')))?t('OSM-Server nach mehreren Versuchen nicht erreichbar ({e}). Bitte später nochmal.',{e:e.message.slice(0,160)}):e.message}}
   renderRoutes();
 }
 
 /* gewählte Route als GPX-Datei (Start → Gipfel) */
 export function routeGpx(p,r){
-  return toGpx({name:`${pname(p)} – ${r.from}`,desc:`${fmtT(r.t)} h · ↑ ${fmt(r.up)} Hm · ${r.km.toFixed(1).replace('.',',')} km`,
+  return toGpx({name:`${pname(p)} – ${r.from}`,desc:`${fmtT(r.t)} h · ↑ ${fmt(r.up)} ${t('Hm')} · ${dec(r.km)} km`,
     coords:r.coords,eles:r.prof.map(x=>x[1]),start:{coord:r.coords[0],ele:r.startEle,name:r.from},peak:{coord:[p.lon,p.lat],ele:p.ele,name:pname(p)}});
 }
 export function downloadGpx(){
