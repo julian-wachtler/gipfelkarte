@@ -4,7 +4,7 @@ import {AV,DIFF} from './config.js';
 import {S,climbed,saveClimbed,saveTours,status,tourFor,tours} from './state.js';
 import {pname} from './map.js';
 import {refresh} from './list.js';
-import {select} from './card.js';
+import {select,sunLine} from './card.js';
 import {findRoutes,fmtT,profileSvg,routeGpx} from './routes.js';
 import {gpxName} from './gpx.js';
 import {updatePad} from './mobile.js';
@@ -119,7 +119,6 @@ export function renderTours(){
 
 /* ---------- Wetter ---------- */
 const num=v=>v==null?'–':Math.round(v);
-const hm=s=>s?s.slice(11,16):'–';
 async function loadMini(t){
   try{const d=await forecastDay(peakOf(t),t.date),el=document.querySelector(`[data-wx="${CSS.escape(t.id)}"]`);if(!el||!d)return;
     const v=verdict(d);el.innerHTML=`<span class="v ${v.k}" title="Tourenwetter ${esc(v.t)}"></span>${num(d.tmax)}°`}catch{}
@@ -136,7 +135,7 @@ async function loadBig(t){
       el().innerHTML=`<div class="wx"><div class="now"><span class="num">${num(d.tmax)}° <small>/ ${num(d.tmin)}°</small></span><span>${esc(wmo(d.code))}</span><span class="vchip ${v.k}">Tourenwetter ${esc(v.t)}</span></div>
         <div>Niederschlag ${d.pop??0} %${d.prec?` (${String(Math.round(d.prec*10)/10).replace('.',',')} mm)`:''}${d.snow?` · Neuschnee ${String(Math.round(d.snow*10)/10).replace('.',',')} cm`:''}</div>
         <div>Wind bis ${num(d.wind)} km/h, Böen ${num(d.gust)} km/h${d.fz!=null?` · Nullgradgrenze ${fmt(d.fz)} m`:''}</div>
-        <div>Sonne ${hm(d.sunrise)}–${hm(d.sunset)}${d.sun!=null?` · ${String(Math.round(d.sun/360)/10).replace('.',',')} h Sonnenschein`:''}</div>
+        <div>Sonne am Gipfel ${sunLine(p,dateOf(date))}${d.sun!=null?` · ${String(Math.round(d.sun/360)/10).replace('.',',')} h Sonnenschein`:''}</div>
         <p class="note">Vorhersage für ${fmt(p.ele)} m am Gipfel (Open-Meteo).${far?' Mehr als eine Woche voraus – nur eine Tendenz.':''}</p></div>`;
     }else{
       el().innerHTML='<p class="tmut">Lade Klimawerte der letzten 10 Jahre …</p>';
@@ -146,6 +145,7 @@ async function loadBig(t){
       el().innerHTML=`<div class="wx clim"><div class="now"><span class="num">${num(c.tmax)}° <small>/ ${num(c.tmin)}°</small></span><span>so ist es dort typischerweise</span></div>
         <div>Niederschlag an ${c.wet} % der Tage · Schneefall an ${c.snowy} %</div>
         <div>Sturm (Wind ab 40 km/h) an ${c.windy} % der Tage</div>
+        <div>Sonne am Gipfel ${sunLine(p,dateOf(date))}</div>
         <p class="note">Mittel um den ${dateOf(date).getDate()}. ${MON[dateOf(date).getMonth()]} aus ${c.first}–${c.last} (Open-Meteo-Archiv, ±3 Tage). Die echte Vorhersage gibt es ab ${esc(dayLabel(isoDay(fc)))}.</p></div>`;
     }
   }catch{if(el())el().innerHTML='<p class="tmut">Wetter gerade nicht erreichbar.</p>'}

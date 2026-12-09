@@ -5,6 +5,7 @@ import {MUNI} from './geo.js';
 import {S,climbed,saveClimbed,saveTours,status,tourFor,ui} from './state.js';
 import {parseHash,peakUrl} from './permalink.js';
 import {wmo} from './weather.js';
+import {dayLength,hhmm,sunTimes} from './sun.js';
 import {addTour,dayLabel,saveRoute,setView,showTour} from './tours.js';
 import {map,pname} from './map.js';
 import {refresh} from './list.js';
@@ -24,6 +25,11 @@ export function select(id,fly){
   if(fly)map.flyTo({center:[p.lon,p.lat],zoom:13.2,pitch:ui.d3?64:0,bearing:map.getBearing()+(Math.random()*60-30),duration:2600,essential:true});
   loadWeather(p);
 }
+/* Sonnenauf-/untergang am Gipfel (freier Horizont, Höhe berücksichtigt) */
+export function sunLine(p,date){
+  const t=sunTimes(date,p.lat,p.lon,p.ele),L=dayLength(t);if(!L)return'–';
+  return`${hhmm(t.rise)}–${hhmm(t.set)} <span class="mut">· ${Math.floor(L)}:${String(Math.round(L%1*60)).padStart(2,'0')} h Tag</span>`;
+}
 export function renderCard(){
   const p=S.sel,c=climbed[p.id],tr=tourFor(p.id);let wl='';
   if(p.wiki){const[lang,...t]=p.wiki.split(':');wl=`<a href="https://${esc(lang)}.wikipedia.org/wiki/${encodeURIComponent(t.join(':').replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>`}
@@ -37,6 +43,7 @@ export function renderCard(){
       <dt>Schwierigkeit</dt><dd>${d?`<span class="chip" style="background:${d[2]};color:${[6,5].includes(p.d)?'#fff':'#111'}">${esc(d[0])}</span> ${esc(d[1])}`:'wird berechnet …'}</dd>
       <dt>Lawinen</dt><dd>${a?`<span class="chip" style="background:${a[1]};color:${p.a===5?'#fff':'#111'}">${esc(a[0])}</span>${p.ar?` · ${esc(p.ar)}`:''}`:'keine Angabe'}</dd>
       <dt>Schnee</dt><dd>${p.s==null?'keine Angabe':p.s>=5?`ca. ${p.s} cm`:'schneefrei'}</dd>
+      <dt>Sonne heute</dt><dd>${sunLine(p,new Date())}</dd>
     </dl>
     <div class="rt" id="rt"></div>
     <div class="wx" id="wx">Gipfelwetter wird geladen …</div>
