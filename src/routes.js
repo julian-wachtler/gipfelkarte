@@ -2,11 +2,12 @@ import {$,esc,fmt} from './util.js';
 import {DIFF} from './config.js';
 import {distM} from './geo.js';
 import {S,ui} from './state.js';
-import {map} from './map.js';
+import {map,pname} from './map.js';
 import {overpass} from './data/peaks.js';
 import {SAC} from './data/diff.js';
 import {demLoad,eleAt} from './dem.js';
 import {fitPad} from './mobile.js';
+import {gpxName,toGpx} from './gpx.js';
 
 /* ---------- Aufstiege: Wegenetz aus OSM + Routing mit Gehzeit (DIN 33466) ---------- */
 export const RCOL=['#d42a20','#2b62c9','#1f8a4c','#e07a1f','#8a45b0'];
@@ -113,7 +114,7 @@ export function renderRoutes(){
   const r=S.RT.list[S.RT.sel];
   el.innerHTML=`<h3>Aufstiege</h3>`+S.RT.list.map((x,i)=>`<button class="rr ${S.RT.sel===i?'on':''}" data-r="${i}"><i style="background:${x.col}">${x.letter}</i>
     <span><b>${esc(x.from)}</b><small>${esc([fmtT(x.t)+' h','↑ '+fmt(x.up)+' Hm',x.km.toFixed(1).replace('.',',')+' km',x.diff?DIFF[x.diff][0]:'',x.refs.length?'Weg '+x.refs.join(', '):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')
-    +(r?profileSvg(r):'')+`<p class="note">Gehzeit nach DIN 33466 (4 km/h, 300 Hm/h auf, 500 Hm/h ab) ohne Pausen, berechnet aus OSM-Wegen und Geländemodell. Start ab ${r?fmt(r.startEle):''} m.</p>`;
+    +(r?profileSvg(r)+`<button class="rbtn gpx" id="rtGpx">GPX von Route ${r.letter} herunterladen</button>`:'')+`<p class="note">Gehzeit nach DIN 33466 (4 km/h, 300 Hm/h auf, 500 Hm/h ab) ohne Pausen, berechnet aus OSM-Wegen und Geländemodell. Start ab ${r?fmt(r.startEle):''} m.</p>`;
 }
 export async function findRoutes(p){
   S.RT={pid:p.id,state:'load',msg:'Suche Wege …'};renderRoutes();
@@ -127,4 +128,15 @@ export async function findRoutes(p){
   }catch(e){if(S.RT?.pid!==p.id)return;
     S.RT={pid:p.id,state:'err',msg:/HTTP|Zeitüberschreitung|fetch|open64/.test(e.message)?'OSM-Server nach mehreren Versuchen nicht erreichbar ('+e.message.slice(0,160)+'). Bitte später nochmal.':e.message}}
   renderRoutes();
+}
+
+/* gewählte Route als GPX-Datei (Start → Gipfel) */
+export function routeGpx(p,r){
+  return toGpx({name:`${pname(p)} – ${r.from}`,desc:`${fmtT(r.t)} h · ↑ ${fmt(r.up)} Hm · ${r.km.toFixed(1).replace('.',',')} km`,
+    coords:r.coords,eles:r.prof.map(x=>x[1]),start:{coord:r.coords[0],ele:r.startEle,name:r.from},peak:{coord:[p.lon,p.lat],ele:p.ele,name:pname(p)}});
+}
+export function downloadGpx(){
+  const p=S.sel,r=S.RT?.state==='ok'&&S.RT.pid===p?.id?S.RT.list[S.RT.sel]:null;if(!r)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([routeGpx(p,r)],{type:'application/gpx+xml'}));
+  a.download=gpxName(`${pname(p)} ${r.letter} ${r.from}`);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }

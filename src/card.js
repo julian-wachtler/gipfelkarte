@@ -5,7 +5,7 @@ import {MUNI} from './geo.js';
 import {S,climbed,saveClimbed,ui} from './state.js';
 import {map,pname} from './map.js';
 import {refresh} from './list.js';
-import {findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
+import {downloadGpx,findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
 import {cardShown,closeCard,fitPad} from './mobile.js';
 
 /* ---------- Detailkarte ---------- */
@@ -58,6 +58,7 @@ export function init(){
 $('#card').addEventListener('click',e=>{
   if(e.target.id==='cx'){closeCard();return;$('#card').classList.remove('show');S.sel=null;S.RT=null;setRoutesGeo();map.getLayer('peak-sel')&&map.setFilter('peak-sel',['==',['get','id'],'']);refresh();return}
   if(e.target.closest('#rtGo')){findRoutes(S.sel);return}
+  if(e.target.closest('#rtGpx')){downloadGpx();return}
   const rr=e.target.closest('.rr');if(rr){S.RT.sel=+rr.dataset.r;setRoutesGeo();renderRoutes();
     const c=S.RT.list[S.RT.sel].coords,b=c.reduce((a,[x,y])=>[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)],[1e9,1e9,-1e9,-1e9]);
     map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:fitPad(),pitch:ui.d3?55:0,duration:1200});return}

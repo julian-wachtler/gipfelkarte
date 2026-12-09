@@ -26,3 +26,4 @@
 .status{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--red);color:#fff;padding:8px 16px;border-radius:12px;font-size:14px;z-index:4;display:none;max-width:calc(100% - 32px)}
 .status.show{display:block}
 .maplibregl-popup-content{font:14px Barlow,sans-serif;color:#1d2a24;border-radius:8px}
+.rbtn.gpx{margin-top:10px;min-height:44px}
