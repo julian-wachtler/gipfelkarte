@@ -311,6 +311,7 @@ const STYLES={topo:'https://tiles.openfreemap.org/styles/liberty',
     esri:{type:'raster',tileSize:256,maxzoom:19,attribution:'Bilder © Esri, Maxar, Earthstar Geographics',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},
     bzo:{type:'raster',tileSize:512,minzoom:9,maxzoom:20,bounds:BZB,attribution:'Orthofoto 2023 © Land Südtirol (CC0)',tiles:[BZWMS('p_bz-Orthoimagery','Aerial-2023-RGB','image/jpeg')]}},
     layers:[{id:'esri',type:'raster',source:'esri'},{id:'bzo',type:'raster',source:'bzo',paint:{'raster-fade-duration':200}}]}};
+const DEM_URL='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'; // für Berechnungen (Sichtbarkeit, Höhen, Routen)
 const DEM=()=>({type:'raster-dem',url:'https://tiles.mapterhorn.com/tilejson.json',encoding:'terrarium',attribution:'Gelände © Mapterhorn · Grenzen: ISTAT/openpolis · Lawinen: Euregio'});
 const MIRRORS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const AVAL_REG='https://regions.avalanches.org/micro-regions/IT-32-BZ_micro-regions.geojson.json';
