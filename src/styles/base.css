@@ -1,0 +1,18 @@
+/* VOICE: klar, alpin, wie eine gute Wanderkarte
+   IDEA: Legende einer Alpenvereinskarte neben dem Gelände
+   PICTURE: das 3D-Gelände selbst, Südtirol hell, Umland abgedunkelt
+   COLOUR/TYPE: Schneeweiß, Fels, Wald, Gipfelkreuz-Rot · Barlow Condensed + Barlow
+   LAYOUT: Karte randlos, Legende links, Gipfelbuch-Karte rechts unten; mobil als Bottom-Sheet */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f6f1,#121815);--panel:light-dark(rgba(250,249,244,.95),rgba(20,27,23,.94));
+--ink:light-dark(#1d2a24,#eef0ea);--mut:light-dark(#646a63,#a3aaa2);--line:light-dark(#dedbd0,#2c3631);
+--forest:light-dark(#2f4b3a,#8fb79c);--red:#d42a20;--field:light-dark(#fff,#1a221e);--soft:light-dark(#efede4,#1f2924)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0}
+h1,.big,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

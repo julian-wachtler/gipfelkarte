@@ -1,0 +1,20 @@
+.rt{margin-top:14px}.rt h3{margin:0 0 6px;font:700 20px/1.1 "Barlow Condensed"}
+.rbtn{width:100%;min-height:44px;border-radius:10px;border:2px solid var(--forest);background:none;color:var(--forest);font-weight:600}
+.rmsg{font-size:14px;color:var(--mut);padding:6px 0}
+.rr{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:0;background:none;padding:7px 6px;border-radius:8px;min-height:46px}
+.rr.on{background:var(--soft)}
+.rr i{width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/24px Barlow;text-align:center;font-style:normal}
+.rr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr small{display:block;color:var(--mut);font-size:13px}
+.prof{margin-top:8px}.prof svg{display:block;width:100%;height:80px;background:var(--soft);border-radius:6px}
+.pl,.pl2{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.pl2 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+.arbtn{position:fixed;right:16px;top:140px;z-index:2;width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;place-items:center}
+.ar{position:fixed;inset:0;z-index:10;background:linear-gradient(#7fa6c4,#cfdbe2 55%,#5f6b58 56%,#3d4639);display:none;touch-action:none}
+.ar.show{display:block}
+.ar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.arh{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 12px;background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff;font-size:14px}
+.arh b{font:700 24px "Barlow Condensed";margin-right:auto}
+.arh button{min-width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:15px;padding:0 12px}
+.arf{position:absolute;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
+.arf input{flex:1;accent-color:var(--red)}
+.armsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.65);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;max-width:85%;text-align:center}

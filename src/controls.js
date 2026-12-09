@@ -1,0 +1,54 @@
+import GEO from './data/geo.json';
+import {$,esc,fmt} from './util.js';
+import {DIFF,STYLES} from './config.js';
+import {MUNI,bbox} from './geo.js';
+import {climbed,saveClimbed,saveUi,status,ui} from './state.js';
+import {applyTerrain,legend,map,paint,talLayer,visible} from './map.js';
+import {refresh} from './list.js';
+import {select} from './card.js';
+import {loadAll} from './data/load.js';
+import {startAR} from './ar.js';
+import {activeFilters,fitPad,layout} from './mobile.js';
+
+/* ---------- Bedienung ---------- */
+export function syncUi(){
+  $('#hMin').value=ui.hMin;$('#hMax').value=ui.hMax;$('#hO').textContent=`${fmt(ui.hMin)} – ${fmt(ui.hMax)} m`;
+  $('#tal').value=ui.tal;$('#aval').value=ui.aval;$('#snow').value=ui.snow;$('#color').value=ui.color;
+  for(const b of document.querySelectorAll('#diff button'))b.setAttribute('aria-pressed',ui.diff.includes(+b.dataset.d));
+  if(ui.diff.length)$('#dDiff').open=true;
+  for(const[id,k]of[['#tOnly','only'],['#tNo','unnamed'],['#tHuts','huts'],['#t3d','d3'],['#tSat','sat']])$(id).setAttribute('aria-pressed',ui[k]);
+  legend();
+  const n=activeFilters();$('#mfN').textContent=n;$('#mfN').classList.toggle('on',n>0);
+  $('#f3d').setAttribute('aria-pressed',ui.d3);$('#fSat').setAttribute('aria-pressed',ui.sat);
+}
+export const set=(k,v,fn)=>{ui[k]=v;saveUi();syncUi();(fn||refresh)()};
+export const hs=e=>{let a=+$('#hMin').value,b=+$('#hMax').value;if(a>b){if(e.target.id==='hMin')a=b;else b=a}ui.hMin=a;ui.hMax=b;saveUi();syncUi();refresh()};
+
+export function init(){
+$('#tal').innerHTML='<option value="-1">alle Täler</option>'+GEO.tals.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+$('#diff').innerHTML=[1,2,3,4,5,6,7,8,0].map(k=>`<button data-d="${k}" aria-pressed="false"><i style="background:${DIFF[k][2]}"></i>${esc(DIFF[k][0])}${k===0?' kein Weg':k===8?' unbewertet':''}</button>`).join('');
+$('#hMin').oninput=hs;$('#hMax').oninput=hs;
+$('#tal').onchange=e=>{set('tal',+e.target.value,()=>{refresh();talLayer();
+  if(ui.tal>=0){const b=bbox(MUNI.filter(m=>m.t===ui.tal).flatMap(m=>m.g));map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:fitPad(),pitch:ui.d3?45:0,duration:1500})}})};
+$('#aval').onchange=e=>set('aval',+e.target.value);
+$('#snow').onchange=e=>set('snow',e.target.value);
+$('#color').onchange=e=>set('color',e.target.value,()=>{paint();refresh()});
+$('#diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d;set('diff',ui.diff.includes(d)?ui.diff.filter(x=>x!==d):[...ui.diff,d])};
+$('#tOnly').onclick=()=>set('only',!ui.only);
+$('#tNo').onclick=()=>set('unnamed',!ui.unnamed);
+$('#tHuts').onclick=()=>set('huts',!ui.huts,()=>{for(const l of['hut-dot','hut-label'])map.getLayer(l)&&map.setLayoutProperty(l,'visibility',ui.huts?'visible':'none')});
+$('#t3d').onclick=()=>set('d3',!ui.d3,()=>applyTerrain(true));
+$('#tSat').onclick=()=>set('sat',!ui.sat,()=>map.setStyle(ui.sat?STYLES.sat:STYLES.topo,{diff:false}));
+$('#tReset').onclick=()=>{Object.assign(ui,{hMin:1800,hMax:4000,tal:-1,aval:0,snow:'any',diff:[],only:false});$('#q').value='';saveUi();syncUi();refresh();talLayer()};
+$('#q').oninput=refresh;
+$('#q').onkeydown=e=>{if(e.key==='Enter'){const v=visible();if(v[0])select(v[0].id,true)}};
+$('#list').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)select(b.dataset.id,true)};
+$('#tRnd').onclick=()=>{const v=visible().filter(p=>p.name);if(v.length)select(v[Math.floor(Math.random()*v.length)].id,true)};
+$('#arOpen').onclick=startAR;
+$('#reload').onclick=()=>loadAll(true);
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(climbed,null,2)],{type:'application/json'}));a.download='gipfelbuch.json';a.click()};
+$('#impB').onclick=()=>$('#imp').click();
+$('#imp').onchange=async e=>{try{Object.assign(climbed,JSON.parse(await e.target.files[0].text()));saveClimbed();refresh()}catch{status('Datei konnte nicht gelesen werden.')}};
+syncUi();layout();
+loadAll(false);
+}

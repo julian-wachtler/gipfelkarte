@@ -1,0 +1,19 @@
+{
+  "name": "gipfelkarte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interaktive 3D-Gipfelkarte für Südtirol – Filter, Aufstiege mit Gehzeit, Lawinen, Schnee und Kamera-Gipfelsucher",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "data": "python3 scripts/build_data.py"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.24.1"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

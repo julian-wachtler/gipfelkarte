@@ -1,1 +1,65 @@
-# gipfelkarte
+# Gipfelkarte Südtirol
+
+Interaktive 3D-Karte aller Gipfel Südtirols: Filter nach Höhe, Tal, Schwierigkeit, Lawinengefahr und Schnee, Aufstiege mit Gehzeit, Gipfelwetter, Gipfelbuch und ein Kamera-Gipfelsucher.
+
+**Live:** https://julian-wachtler.github.io/gipfelkarte/
+
+## Entwickeln
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, auch im WLAN erreichbar
+npm run build      # fertige Seite in dist/
+```
+
+Kamera, GPS und Kompass funktionieren nur über https oder `localhost`. Zum Testen am Handy also die Live-Seite verwenden.
+
+## Daten
+
+```bash
+pip install requests pillow
+npm run data       # = python3 scripts/build_data.py → public/data/peaks.json
+```
+
+Die GitHub Action **Daten aktualisieren** läuft jeden Montag und committet neue Daten. Danach baut **Deploy** die Seite neu. Ohne `peaks.json` lädt die Seite die Daten live aus Overpass (Ersatz: Wikidata).
+
+| Was | Quelle | Wann |
+|---|---|---|
+| Gipfel, Hütten, Schwierigkeit | OpenStreetMap über Overpass | wöchentlich vorab |
+| Aufstiege und Wegenetz | OpenStreetMap über Overpass | live je Gipfel |
+| Landesgrenze, Gemeinden, Täler | ISTAT/openpolis → `src/data/geo.json` | fest |
+| Lawinengefahr | Euregio-Lawinenreport (CAAMLv6) | live |
+| Schnee, Gipfelwetter | Open-Meteo | live |
+| 3D-Gelände | Mapterhorn | live |
+| Höhen für Berechnungen | AWS Terrain Tiles (Terrarium) | live |
+| Orthofoto 2023, Relief 0,5 m | Land Südtirol, CC0 | live |
+| Kartenstil | OpenFreeMap | live |
+
+## Aufbau
+
+```
+index.html            Markup
+src/main.js           Einstieg, ruft die init()-Funktionen auf
+src/config.js         URLs, Farben, Skalen
+src/state.js          gemeinsamer Zustand (S), Filter (ui), Gipfelbuch
+src/map.js            Karte, Ebenen, Färbung, Filterlogik
+src/list.js           Gipfelliste und Zähler
+src/card.js           Gipfel-Details und Wetter
+src/routes.js         Aufstiege: Routing auf dem OSM-Wegenetz, Gehzeit nach DIN 33466
+src/ar.js             Kamera-Gipfelsucher mit Horizont und Sichtbarkeitstest
+src/dem.js            Geländemodell-Kacheln (Höhenabfragen)
+src/geo.js            Punkt-in-Polygon, Gemeinde- und Talzuordnung
+src/mobile.js         Bottom-Sheets, Snap-Punkte, Aktionsknöpfe
+src/controls.js       Filter- und Knopf-Verdrahtung
+src/data/*.js         Gipfel, Schwierigkeit, Lawinen, Schnee
+src/styles/*.css      Styles; mobile.css kommt zuletzt
+scripts/build_data.py Datenpipeline
+```
+
+## GitHub Pages einrichten (einmalig)
+
+Unter **Settings → Pages → Source** „**GitHub Actions**“ auswählen. Jeder Push auf `main` veröffentlicht die Seite dann automatisch.
+
+## Hinweis
+
+Schwierigkeit, Gehzeiten, Schnee und Lawinenstufen dienen nur der Orientierung. Vor jeder Tour offizielle Quellen prüfen (avalanche.report, Wetterdienst, AVS).

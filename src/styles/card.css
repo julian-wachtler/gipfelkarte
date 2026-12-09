@@ -1,0 +1,28 @@
+.card{position:fixed;right:16px;bottom:44px;width:360px;max-height:calc(100% - 120px);overflow-y:auto;background:var(--panel);backdrop-filter:blur(10px);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.28);z-index:3;padding:18px;display:none}
+.card.show{display:block;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;font-size:22px;color:var(--mut)}
+.card h2{margin:0;font:700 30px/1.05 "Barlow Condensed";padding-right:36px}
+.card .it{color:var(--mut);font-size:14px}
+.card .big{font-size:48px;line-height:1;margin:10px 0 2px;color:var(--red)}
+.card .big span{font-size:20px;color:var(--mut)}
+.card .co{font-size:13px;color:var(--mut)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12px 0 0;font-size:14px}
+.facts dt{color:var(--mut)}.facts dd{margin:0;font-weight:500}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;color:#111}
+.wx{margin:14px 0;padding:12px;border-radius:10px;background:light-dark(#eef2ef,#1c2621);font-size:14px}
+.wx .now{display:flex;align-items:baseline;gap:10px}
+.wx .now .num{font-size:30px}
+.wx .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.wx .days div{font-size:13px}.wx .days b{display:block;font-weight:600}
+.climb{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--red);background:none;font-weight:600;color:var(--red)}
+.climb.c{background:var(--red);color:#fff}
+.cl{display:grid;gap:8px;margin-top:10px}
+.cl input,.cl textarea{width:100%;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 10px;font-size:16px}
+.cl textarea{min-height:64px;resize:vertical}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.links a{color:var(--forest);font-weight:600}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+.status{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--red);color:#fff;padding:8px 16px;border-radius:12px;font-size:14px;z-index:4;display:none;max-width:calc(100% - 32px)}
+.status.show{display:block}
+.maplibregl-popup-content{font:14px Barlow,sans-serif;color:#1d2a24;border-radius:8px}
