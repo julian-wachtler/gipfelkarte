@@ -363,5 +363,18 @@ export default {
 "Lawinen-Gefahrenstellen":["Punti pericolosi valanghe", "Avalanche danger spots"],
 "Hänge ab 30°, deren Richtung und Höhe laut Lawinenbericht kritisch sind":["Pendii da 30° in su con esposizione e quota critiche secondo il bollettino valanghe", "Slopes of 30° or more whose aspect and elevation are critical in the avalanche report"],
 "Gefahrenstellen: Hänge ab 30°, deren Richtung und Höhe laut Lawinenbericht kritisch sind. Erscheinen ab Zoom 12.":["Punti pericolosi: pendii da 30° in su con esposizione e quota critiche secondo il bollettino. Visibili da zoom 12.", "Danger spots: slopes of 30° or more whose aspect and elevation are critical in the avalanche report. Shown from zoom 12."],
-"Laut Lawinenbericht gibt es derzeit keine ausgeprägten Lawinenprobleme.":["Secondo il bollettino al momento non ci sono problemi valanghivi evidenti.", "The avalanche report currently lists no distinct avalanche problems."]
+"Laut Lawinenbericht gibt es derzeit keine ausgeprägten Lawinenprobleme.":["Secondo il bollettino al momento non ci sono problemi valanghivi evidenti.", "The avalanche report currently lists no distinct avalanche problems."],
+"Route zeichnen":["Disegna percorso", "Draw a route"],
+"Rückgängig":["Annulla", "Undo"],
+"Löschen":["Elimina", "Clear"],
+"GPX herunterladen":["Scarica GPX", "Download GPX"],
+"Suche Weg …":["Cerco il sentiero …", "Finding a way …"],
+"Kein Weg gefunden – gerade verbunden (gestrichelt).":["Nessun sentiero trovato – collegato in linea retta (tratteggiato).", "No way found – joined in a straight line (dashed)."],
+"Wege konnten nicht geladen werden ({e}).":["Impossibile caricare i sentieri ({e}).", "Could not load the paths ({e})."],
+"Eigene Route":["Percorso personale", "Own route"],
+"Start":["Partenza", "Start"],
+"Ziel":["Arrivo", "Finish"],
+"Tippe den nächsten Punkt an.":["Tocca il punto successivo.", "Tap the next point."],
+"Tippe Punkte auf die Karte – die Route folgt Wegen und Straßen.":["Tocca dei punti sulla mappa – il percorso segue sentieri e strade.", "Tap points on the map – the route follows paths and roads."],
+"Sicher?":["Sicuro?", "Sure?"]
 };

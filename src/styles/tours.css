@@ -158,3 +158,23 @@ body[data-view=quiz] .panel,body[data-view=quiz] .card{display:none}
  .qmain{margin-top:8px}.qname{font-size:26px}
  .qprog{margin-top:8px;padding-top:8px}
 }
+/* Route zeichnen */
+.drawbar{display:none;position:fixed;z-index:4;background:var(--panel);backdrop-filter:blur(12px);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+body.drawing[data-view=map] .drawbar{display:block}
+body.drawing[data-view=map] .panel,body.drawing[data-view=map] .card{display:none}
+.dhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dhd b{font:700 22px/1.1 "Barlow Condensed"}
+.dhd button{width:44px;height:44px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font-size:22px}
+.dmeta{margin:8px 0 6px;font-size:15px}.dmeta b{font:700 22px "Barlow Condensed"}
+#dStats .qhint{margin-top:6px}
+.drawbar .qbtns button{min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:600;font-size:15px}
+.drawbar .qbtns button.pri{background:var(--forest);border-color:var(--forest);color:var(--bg)}
+.drawbar .qbtns button:disabled{opacity:.45}
+.drawbar[aria-busy=true] .dmeta{opacity:.5}
+@media(min-width:701px){.drawbar{top:16px;left:16px;width:370px;border-radius:14px;padding:14px 16px}}
+@media(max-width:700px){
+ .drawbar{top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;border-radius:0 0 18px 18px}
+ body.drawing[data-view=map] .mtop{display:none}
+ .drawbar .qbtns{flex-wrap:nowrap}.drawbar .qbtns button{flex:1;padding:0 8px;font-size:14px;white-space:nowrap}.drawbar .qbtns button.pri{flex:1.5}
+}
+.drawbar #dClear[data-sure]{border-color:var(--red);color:var(--red)}

@@ -10,19 +10,15 @@ import {fitPad} from './mobile.js';
 import {gpxName,toGpx} from './gpx.js';
 import {compactRoute,sameRoute} from './tourdata.js';
 import {dec,t} from './i18n.js';
+import {Heap,din} from './drawcalc.js';
 
 /* ---------- Aufstiege: Wegenetz aus OSM + Routing mit Gehzeit (DIN 33466) ---------- */
 export const RCOL=['#d42a20','#2b62c9','#1f8a4c','#e07a1f','#8a45b0'];
 export const CAR=/^(unclassified|tertiary|secondary|primary|residential|living_street|service|tertiary_link|secondary_link)$/;
 export const FOOT=/^(path|footway|track|steps|bridleway|via_ferrata|pedestrian)$/;
-export const din=(len,up,dn)=>{const h=len/4000,v=up/300+dn/500;return Math.max(h,v)+Math.min(h,v)/2};
 export const fmtT=h=>{const m=Math.round(h*60);return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
 /* Kurzinfo einer Route: Gehzeit · Höhenmeter · Länge · Schwierigkeit · Wegnummern */
 export const routeMeta=r=>[fmtT(r.t)+' h','↑ '+fmt(r.up)+' '+t('Hm'),dec(r.km)+' km',r.diff?t(DIFF[r.diff][0]):'',r.refs?.length?t('Weg')+' '+r.refs.join(', '):''].filter(Boolean).join(' · ');
-export class Heap{constructor(){this.a=[]}get size(){return this.a.length}
-  push(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p}}
-  pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){a[0]=l;let i=0;for(;;){let m=i;const L=2*i+1,R=L+1;
-    if(L<a.length&&a[L][0]<a[m][0])m=L;if(R<a.length&&a[R][0]<a[m][0])m=R;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return t}}
 
 export async function computeRoutes(p,say){
   const R=5000,ll=`${p.lat},${p.lon}`;
