@@ -34,6 +34,8 @@ export function sunLine(p,date){
 }
 export function renderCard(){
   const p=S.sel,c=climbed[p.id],tr=tourFor(p.id);let wl='';
+  /* gleicher Gipfel neu gezeichnet (z. B. nach Nachladen von Lawinen/Schnee): geladenes Wetter behalten */
+  const keepWx=$('#card').dataset.pid===p.id?$('#wx')?.innerHTML:null;
   if(p.wiki){const[lang,...t]=p.wiki.split(':');wl=`<a href="https://${esc(lang)}.wikipedia.org/wiki/${encodeURIComponent(t.join(':').replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>`}
   const d=p.d!=null?DIFF[p.d]:null,a=p.a!=null?AV[p.a]:null;
   $('#card').innerHTML=`<div class="cgrip" id="cgrip" aria-hidden="true"></div><button class="x" id="cx" aria-label="Schließen">×</button>
@@ -59,7 +61,8 @@ export function renderCard(){
     <div class="links">${wl}${p.id.startsWith('n')?`<a href="https://www.openstreetmap.org/node/${p.id.slice(1)}" target="_blank" rel="noopener">OpenStreetMap</a>`:''}
       <a href="https://avalanche.report" target="_blank" rel="noopener">Lawinenreport</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a><button class="share" id="share" type="button">Link teilen</button></div>
     <p class="note">Schwierigkeit aus den OSM-Wegen am Gipfel (leichtester Zustieg), Schnee aus Wettermodell – beides nur Orientierung, vor jeder Tour offizielle Quellen prüfen.</p>`;
-  $('#card').classList.add('show');renderRoutes();loadCams(p);
+  if(keepWx!=null)$('#wx').innerHTML=keepWx;
+  $('#card').dataset.pid=p.id;$('#card').classList.add('show');renderRoutes();loadCams(p);
 }
 /* Webcams (foto-webcam.eu, vorab geladen nach public/data/webcams.json) */
 let camsP=null;
@@ -106,7 +109,7 @@ $('#card').addEventListener('click',e=>{
   if(e.target.id==='share'){sharePeak(S.sel);return}
   if(e.target.id==='panoGo'){openPano(S.sel);return}
   if(e.target.closest('#rtSave')){saveRoute(S.sel);renderRoutes();status('Route für die Tour gemerkt.');return}
-  if(e.target.id==='plan'){addTour(S.sel);const w=$('#wx').innerHTML;renderCard();$('#wx').innerHTML=w;$('#pd')?.focus({preventScroll:true});return}
+  if(e.target.id==='plan'){addTour(S.sel);renderCard();$('#pd')?.focus({preventScroll:true});return}
   if(e.target.id==='planOpen'){showTour(tourFor(S.sel.id).id);return}
   const rr=e.target.closest('.rr');if(rr){S.RT.sel=+rr.dataset.r;setRoutesGeo();renderRoutes();
     const c=S.RT.list[S.RT.sel].coords,b=c.reduce((a,[x,y])=>[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)],[1e9,1e9,-1e9,-1e9]);
@@ -114,7 +117,7 @@ $('#card').addEventListener('click',e=>{
   if(e.target.id==='climb'){
     if(climbed[S.sel.id])delete climbed[S.sel.id];
     else{const t=new Date();climbed[S.sel.id]={date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,note:'',name:S.sel.name,ele:S.sel.ele}}
-    saveClimbed();const w=$('#wx').innerHTML;renderCard();$('#wx').innerHTML=w;refresh();
+    saveClimbed();renderCard();refresh();
   }
 });
 $('#card').addEventListener('change',e=>{

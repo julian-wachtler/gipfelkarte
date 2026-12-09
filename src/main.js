@@ -14,6 +14,7 @@ import {init as initMobile} from './mobile.js';
 import {init as initControls} from './controls.js';
 import {init as initTours} from './tours.js';
 import {init as initPano} from './panorama.js';
+import {status} from './state.js';
 
 initMap();
 initCard();
@@ -22,3 +23,10 @@ initMobile();
 initTours();
 initPano();
 initControls();
+
+/* Offline: Service Worker nur im fertigen Build (im Dev-Server würde er alte Module ausliefern) */
+if(import.meta.env.PROD&&'serviceWorker'in navigator){
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Service Worker:',e)));
+}
+addEventListener('offline',()=>status('Offline – Karte und Daten aus dem Speicher, Wetter und Wege brauchen Netz.'));
+addEventListener('online',()=>status('Wieder online.'));
