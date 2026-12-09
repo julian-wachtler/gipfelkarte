@@ -44,3 +44,14 @@
 .phb{display:flex;gap:8px;margin-top:8px}
 .phb button{flex:1;border-style:solid}
 #phDel[data-sure]{border-color:var(--red);color:var(--red)}
+/* Lawinenprobleme */
+.avp{margin-top:12px;display:grid;gap:8px}
+.avp h3{margin:0;font-size:14px}
+.avpi{display:flex;gap:10px;align-items:center}
+.avpi div{display:grid;gap:1px}
+.avpi small{color:var(--mut)}
+.avpi .hit{color:var(--red);font-weight:600}
+.rose{width:40px;height:40px;flex:none}
+.rose path{fill:var(--field);stroke:var(--line);stroke-width:.6}
+.rose path.on{fill:var(--red)}
+.rose text{font:700 6px sans-serif;text-anchor:middle;fill:var(--ink)}

@@ -8,6 +8,7 @@ import {refresh} from './list.js';
 import {select} from './card.js';
 import {loadAll} from './data/load.js';
 import {startAR} from './ar.js';
+import {setAvh} from './avalmap.js';
 import {activeFilters,fitPad,layout} from './mobile.js';
 import {lang,setLang,t} from './i18n.js';
 
@@ -17,7 +18,7 @@ export function syncUi(){
   $('#tal').value=ui.tal;$('#aval').value=ui.aval;$('#snow').value=ui.snow;$('#color').value=ui.color;
   for(const b of document.querySelectorAll('#diff button'))b.setAttribute('aria-pressed',ui.diff.includes(+b.dataset.d));
   if(ui.diff.length)$('#dDiff').open=true;
-  for(const[id,k]of[['#tOnly','only'],['#tNo','unnamed'],['#tHuts','huts'],['#t3d','d3'],['#tSat','sat']])$(id).setAttribute('aria-pressed',ui[k]);
+  for(const[id,k]of[['#tOnly','only'],['#tNo','unnamed'],['#tHuts','huts'],['#tAvh','avh'],['#t3d','d3'],['#tSat','sat']])$(id).setAttribute('aria-pressed',ui[k]);
   legend();
   const n=activeFilters();$('#mfN').textContent=n;$('#mfN').classList.toggle('on',n>0);
   $('#f3d').setAttribute('aria-pressed',ui.d3);$('#fSat').setAttribute('aria-pressed',ui.sat);
@@ -39,6 +40,7 @@ $('#diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+
 $('#tOnly').onclick=()=>set('only',!ui.only);
 $('#tNo').onclick=()=>set('unnamed',!ui.unnamed);
 $('#tHuts').onclick=()=>set('huts',!ui.huts,()=>{for(const l of['hut-dot','hut-label'])map.getLayer(l)&&map.setLayoutProperty(l,'visibility',ui.huts?'visible':'none')});
+$('#tAvh').onclick=()=>set('avh',!ui.avh,()=>setAvh(ui.avh));
 $('#t3d').onclick=()=>set('d3',!ui.d3,()=>applyTerrain(true));
 $('#tSat').onclick=()=>set('sat',!ui.sat,()=>map.setStyle(ui.sat?STYLES.sat:STYLES.topo,{diff:false}));
 $('#tReset').onclick=()=>{Object.assign(ui,{hMin:1800,hMax:4000,tal:-1,aval:0,snow:'any',diff:[],only:false});$('#q').value='';saveUi();syncUi();refresh();talLayer()};

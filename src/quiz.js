@@ -16,7 +16,7 @@ const CATS={muni:'Gemeinden',tal:'Täler',peak:'Gipfel über 3000 m',lake:'Seen'
 const PTS=['peak','lake','pass'];                         // Kategorien mit Punkten statt Gebieten
 const isPt=()=>PTS.includes(Q.cat);
 const COL={green:'#2e9d4f',yellow:'#e8c51f',orange:'#ef8a1f',red:'#d42a20',target:'#2b62c9',miss:'#5a1410'};
-const HIDE=['peak-sel','peak-dot','peak-label','hut-dot','hut-label','route-case','route-line','route-start','route-label','tal-fill','tal-line'];
+const HIDE=['peak-sel','peak-dot','peak-label','hut-dot','hut-label','route-case','route-line','route-start','route-label','tal-fill','tal-line','avh'];
 const Q={cat:'muni',mode:'learn',deck:[],i:0,wrong:0,over:false,res:new Map(),on:false,timer:0};
 
 /* ---------- Aufgaben ---------- */
@@ -71,7 +71,7 @@ function layers(){
     paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.8)','text-halo-width':1.6}});
 }
 function showLayers(on){
-  for(const l of HIDE)if(map.getLayer(l))map.setLayoutProperty(l,'visibility',on?'none':/^hut/.test(l)&&!ui.huts?'none':'visible');
+  for(const l of HIDE)if(map.getLayer(l))map.setLayoutProperty(l,'visibility',on?'none':/^hut/.test(l)&&!ui.huts||l==='avh'&&!ui.avh?'none':'visible');
   const v=(l,x)=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility',on&&x?'visible':'none');
   v('quiz-fill',!isPt());v('quiz-line',!isPt());v('quiz-pt',isPt());v('quiz-lbl',Q.mode==='learn');
   if(on&&map.getLayer('quiz-lbl')){

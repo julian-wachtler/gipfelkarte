@@ -15,6 +15,7 @@ import {refresh} from './list.js';
 import {downloadGpx,findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
 import {cardShown,closeCard,fitPad} from './mobile.js';
 import {delPhoto,getPhoto,photoUrl,putPhoto} from './photos.js';
+import {ASPECTS,PROBLEMS,bandKey,inBand} from './avalcalc.js';
 
 /* ---------- Detailkarte ---------- */
 export const day=s=>new Date(s+'T12:00').toLocaleDateString(LOC,{weekday:'short'});
@@ -53,6 +54,7 @@ export function renderCard(){
       <dt>${t('Schnee')}</dt><dd>${p.s==null?t('keine Angabe'):p.s>=5?esc(t('ca. {n} cm',{n:p.s})):t('schneefrei')}</dd>
       <dt>${t('Sonne heute')}</dt><dd>${sunLine(p,new Date())}</dd>
     </dl>
+    ${avalProblems(p)}
     <div class="rt" id="rt"></div>
     <button class="rbtn panob" id="panoGo" type="button">${t('Panorama vom Gipfel')}</button>
     <div class="wx" id="wx">${t('Gipfelwetter wird geladen …')}</div>
@@ -76,6 +78,21 @@ async function loadPhoto(p){
   el.innerHTML=url?`<img src="${url}" alt="${esc(t('Dein Foto vom {name}',{name:pname(p)}))}">
       <div class="phb"><button id="phAdd" type="button">${t('Foto ändern')}</button><button id="phDel" type="button">${t('Foto entfernen')}</button></div>`
     :`<button id="phAdd" class="phadd" type="button">${t('Foto hinzufügen')}</button>`;
+}
+/* Lawinenprobleme der Region mit Hangrichtungs-Rose (kritische Richtungen rot) */
+function rose(asp){
+  const on=new Set(asp?.length?asp:ASPECTS),pt=(a,r)=>`${(20+r*Math.sin(a)).toFixed(1)},${(20-r*Math.cos(a)).toFixed(1)}`;
+  return`<svg class="rose" viewBox="0 0 40 40" aria-hidden="true">${ASPECTS.map((k,i)=>{const a=(i*45-22.5)*Math.PI/180,b=(i*45+22.5)*Math.PI/180;
+    return`<path d="M20,20L${pt(a,18)}A18,18 0 0 1 ${pt(b,18)}Z" class="${on.has(k)?'on':''}"/>`}).join('')}<text x="20" y="6.5">N</text></svg>`;
+}
+function avalProblems(p){
+  if(!p.ap?.length)return'';
+  const dirs=t('N,NO,O,SO,S,SW,W,NW').split(',');
+  return`<div class="avp"><h3>${t('Lawinenprobleme')}</h3>${p.ap.map(pr=>{
+    const[k,v]=bandKey(pr.elevation),asp=pr.aspects?.length?ASPECTS.filter(a=>pr.aspects.includes(a)).map(a=>dirs[ASPECTS.indexOf(a)]).join(', '):t('alle Richtungen');
+    return`<div class="avpi">${rose(pr.aspects)}<div><b>${esc(t(PROBLEMS[pr.problemType]))}</b>
+      <small>${esc(t(k,v))} · ${esc(asp)}</small>${inBand(p.ele,pr.elevation)?`<small class="hit">${t('betrifft die Gipfelhöhe')}</small>`:''}</div></div>`}).join('')}
+    <small class="tmut">${t('Rot: kritische Hangrichtungen. Auf der Karte zeigt „Lawinen-Gefahrenstellen“ die passenden Hänge.')}</small></div>`;
 }
 const planHint=d=>d?t('{day} – Wetter dazu im Touren-Tab',{day:dayLabel(d)}):t('ohne Datum = Wunschliste');
 /* Webcams (foto-webcam.eu, vorab geladen nach public/data/webcams.json) */

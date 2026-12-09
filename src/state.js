@@ -1,9 +1,9 @@
 import {$,esc,store} from './util.js';
 
 /* ---------- Zustand ---------- */
-export const S={peaks:[],huts:[],sel:null,RT:null,routesGeo:{type:'FeatureCollection',features:[]},snap:'peek',peakSrc:'osm',view:'map'};
+export const S={peaks:[],huts:[],sel:null,RT:null,routesGeo:{type:'FeatureCollection',features:[]},snap:'peek',peakSrc:'osm',view:'map',avalRegs:[]};
 export const climbed=store.get('gk.climbed',{}),srcState={};
-export const DEF={hMin:1800,hMax:4000,tal:-1,aval:0,snow:'any',color:'h',diff:[],only:false,unnamed:false,huts:true,d3:true,sat:true};
+export const DEF={hMin:1800,hMax:4000,tal:-1,aval:0,snow:'any',color:'h',diff:[],only:false,unnamed:false,huts:true,avh:false,d3:true,sat:true};
 export const ui=Object.assign({},DEF,store.get('gk.ui2',{}));
 export const saveUi=()=>store.set('gk.ui2',ui);
 export const saveClimbed=()=>store.set('gk.climbed',climbed);

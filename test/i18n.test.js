@@ -6,6 +6,7 @@ import {tr} from '../src/i18n.js';
 import {AV,DIFF} from '../src/config.js';
 import {verdict,wmo} from '../src/weather.js';
 import GEO from '../src/data/geo.json';
+import {PROBLEMS,bandKey} from '../src/avalcalc.js';
 
 const files=d=>readdirSync(d).flatMap(f=>{const p=join(d,f);return statSync(p).isDirectory()?files(p):p.endsWith('.js')?[p]:[]});
 const unesc=s=>s.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
@@ -27,6 +28,8 @@ function usedKeys(){
   for(const c of [0,1,2,3,45,51,61,71,80,85,95])keys.add(wmo(c));
   for(const d of [{code:1},{code:45},{code:95}])keys.add(verdict(d).t);
   for(const x of GEO.tals)keys.add(x);
+  for(const v of Object.values(PROBLEMS))keys.add(v);
+  for(const el of [{lowerBound:'1'},{upperBound:'1'},{lowerBound:'1',upperBound:'2'},{lowerBound:'treeline'},{upperBound:'treeline'},undefined])keys.add(bandKey(el)[0]);
   for(const k of ['Wege','Gipfel','Diff','Lawinen','Schnee','Weg','Hm aus 1 Route','Hm aus {n} Routen'])keys.add(k);
   for(const k of ['Gemeinden','Täler','Gipfel über 3000 m','1. Versuch','2. Versuch','3. Versuch','aufgelöst','Wie heißt die markierte Gemeinde?',
     'Wie heißt das markierte Tal?','Wie heißt der markierte Gipfel?','Seen','Pässe & Jöcher','Wie heißt der markierte See?','Wie heißt der markierte Pass bzw. das Joch?','Daten werden geladen …','Daten konnten nicht geladen werden.','noch 1 Versuch · 1 Tippfehler erlaubt','noch {n} Versuche · 1 Tippfehler erlaubt',
