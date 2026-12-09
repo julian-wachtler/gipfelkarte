@@ -29,8 +29,8 @@ function usedKeys(){
   for(const x of GEO.tals)keys.add(x);
   for(const k of ['Wege','Gipfel','Diff','Lawinen','Schnee','Weg','Hm aus 1 Route','Hm aus {n} Routen'])keys.add(k);
   for(const k of ['Gemeinden','Täler','Gipfel über 3000 m','1. Versuch','2. Versuch','3. Versuch','aufgelöst','Wie heißt die markierte Gemeinde?',
-    'Wie heißt das markierte Tal?','Wie heißt der markierte Gipfel?','noch 1 Versuch · 1 Tippfehler erlaubt','noch {n} Versuche · 1 Tippfehler erlaubt',
-    ...Object.keys({'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Gipfel an, um ihn hervorzuheben.':1,'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.':1})])keys.add(k);
+    'Wie heißt das markierte Tal?','Wie heißt der markierte Gipfel?','Seen','Pässe & Jöcher','Wie heißt der markierte See?','Wie heißt der markierte Pass bzw. das Joch?','Daten werden geladen …','Daten konnten nicht geladen werden.','noch 1 Versuch · 1 Tippfehler erlaubt','noch {n} Versuche · 1 Tippfehler erlaubt',
+    ...Object.keys({'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Punkt an, um ihn hervorzuheben.':1,'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.':1})])keys.add(k);
   return keys;
 }
 

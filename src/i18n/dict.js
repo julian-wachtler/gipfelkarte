@@ -298,7 +298,7 @@ export default {
 "Tippe in ein Gebiet in Südtirol.":["Tocca un'area dell'Alto Adige.", "Tap an area inside South Tyrol."],
 "✗ Das ist {name}. Noch {n} Versuche.":["✗ Questo è {name}. Ancora {n} tentativi.", "✗ That is {name}. {n} tries left."],
 "✗ Nicht richtig. Noch {n} Versuche.":["✗ Non è giusto. Ancora {n} tentativi.", "✗ Not right. {n} tries left."],
-"Gipfeldaten werden geladen …":["Carico i dati delle cime …", "Loading peak data …"],
+"Daten werden geladen …":["Carico i dati …", "Loading data …"],
 "Geschafft!":["Fatto!", "Done!"],
 "{a} von {n} im ersten Versuch richtig.":["{a} su {n} giusti al primo tentativo.", "{a} of {n} right on the first try."],
 "Nochmal von vorn":["Ricomincia", "Start over"],
@@ -326,6 +326,11 @@ export default {
 "noch {n} Versuche · 1 Tippfehler erlaubt":["ancora {n} tentativi · 1 errore di battitura ammesso", "{n} tries left · 1 typo allowed"],
 "Lernen":["Impara", "Learn"],
 "Quiz starten":["Inizia il quiz", "Start quiz"],
-"Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Gipfel an, um ihn hervorzuheben.":["Tutti i {n} nomi sono sulla mappa – ingrandendo ne vedi di più. Tocca una cima per evidenziarla.", "All {n} names are on the map – zoom in to see more. Tap a peak to highlight it."],
-"Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.":["Tutti i {n} nomi sono sulla mappa – ingrandendo ne vedi di più. Tocca un'area per evidenziarla.", "All {n} names are on the map – zoom in to see more. Tap an area to highlight it."]
+"Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Punkt an, um ihn hervorzuheben.":["Tutti i {n} nomi sono sulla mappa – ingrandendo ne vedi di più. Tocca un punto per evidenziarlo.", "All {n} names are on the map – zoom in to see more. Tap a point to highlight it."],
+"Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.":["Tutti i {n} nomi sono sulla mappa – ingrandendo ne vedi di più. Tocca un'area per evidenziarla.", "All {n} names are on the map – zoom in to see more. Tap an area to highlight it."],
+"Seen":["Laghi", "Lakes"],
+"Pässe & Jöcher":["Passi e gioghi", "Passes & cols"],
+"Wie heißt der markierte See?":["Come si chiama il lago evidenziato?", "What is the highlighted lake called?"],
+"Wie heißt der markierte Pass bzw. das Joch?":["Come si chiama il passo evidenziato?", "What is the highlighted pass called?"],
+"Daten konnten nicht geladen werden.":["Impossibile caricare i dati.", "The data could not be loaded."]
 };

@@ -12,7 +12,9 @@ import {lang,t,tr} from './i18n.js';
    Lernen: alle Namen stehen auf der Karte. Finden: Name steht da, auf die Karte tippen.
    Benennen: Gebiet/Gipfel ist markiert, Namen tippen.
    Drei Versuche; Farbe nach Versuch: grün, gelb, orange – aufgelöst rot. */
-const CATS={muni:'Gemeinden',tal:'Täler',peak:'Gipfel über 3000 m'};
+const CATS={muni:'Gemeinden',tal:'Täler',peak:'Gipfel über 3000 m',lake:'Seen',pass:'Pässe & Jöcher'};
+const PTS=['peak','lake','pass'];                         // Kategorien mit Punkten statt Gebieten
+const isPt=()=>PTS.includes(Q.cat);
 const COL={green:'#2e9d4f',yellow:'#e8c51f',orange:'#ef8a1f',red:'#d42a20',target:'#2b62c9',miss:'#5a1410'};
 const HIDE=['peak-sel','peak-dot','peak-label','hut-dot','hut-label','route-case','route-line','route-start','route-label','tal-fill','tal-line'];
 const Q={cat:'muni',mode:'learn',deck:[],i:0,wrong:0,over:false,res:new Map(),on:false,timer:0};
@@ -21,6 +23,8 @@ const Q={cat:'muni',mode:'learn',deck:[],i:0,wrong:0,over:false,res:new Map(),on
 function items(cat){
   if(cat==='muni')return MUNI.map((m,i)=>({id:'m'+i,name:m.n,names:[m.n],area:[i]}));
   if(cat==='tal')return GEO.tals.map((n,k)=>({id:'t'+k,name:t(n),names:[n,tr(n,'it'),tr(n,'en')],area:MUNI.flatMap((m,i)=>m.t===k?[i]:[])}));
+  if(cat==='lake'||cat==='pass')return(extra?.[cat==='lake'?'lakes':'passes']||[])
+    .map((p,k)=>({id:cat+k,name:lang==='it'&&p.it||p.name,names:p.names,pt:k,ll:[p.lon,p.lat],ele:p.ele||0}));
   return S.peaks.filter(p=>p.name&&p.ele>=3000).sort((a,b)=>b.ele-a.ele)
     .map((p,k)=>({id:p.id,name:pname(p),names:[p.name,p.it].filter(Boolean),pt:k,ll:[p.lon,p.lat],ele:p.ele}));
 }
@@ -38,10 +42,17 @@ function labelPoint(idx){
 }
 const lblCache={};
 const labels=()=>lblCache[Q.cat+lang]??=all.map(it=>({type:'Feature',properties:{name:it.name},geometry:{type:'Point',coordinates:it.ll||labelPoint(it.area)}}));
+/* Seen, Pässe und Jöcher (vorab aus OSM, public/data/quiz.json) – erst laden, wenn gebraucht */
+let extra=null,extraP=null;
+function loadExtra(){
+  extraP??=fetch(import.meta.env.BASE_URL+'data/quiz.json').then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(j=>{extra=j;if(!j)extraP=null;                  // Fehler: beim nächsten Kategorie-Wechsel erneut versuchen
+      if(Q.on&&(Q.cat==='lake'||Q.cat==='pass'))j?start():render()});
+}
 let all=[];                                                // alle Aufgaben der Kategorie (für Karte und Treffer)
 const cur=()=>Q.deck[Q.i];
 const fids=it=>it.area||[it.pt];
-const src=()=>Q.cat==='peak'?'quiz-pt':'quiz-area';
+const src=()=>isPt()?'quiz-pt':'quiz-area';
 
 /* ---------- Karte ---------- */
 function layers(){
@@ -62,18 +73,18 @@ function layers(){
 function showLayers(on){
   for(const l of HIDE)if(map.getLayer(l))map.setLayoutProperty(l,'visibility',on?'none':/^hut/.test(l)&&!ui.huts?'none':'visible');
   const v=(l,x)=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility',on&&x?'visible':'none');
-  v('quiz-fill',Q.cat!=='peak');v('quiz-line',Q.cat!=='peak');v('quiz-pt',Q.cat==='peak');v('quiz-lbl',Q.mode==='learn');
+  v('quiz-fill',!isPt());v('quiz-line',!isPt());v('quiz-pt',isPt());v('quiz-lbl',Q.mode==='learn');
   if(on&&map.getLayer('quiz-lbl')){
     /* Gebietsnamen mittig ohne Versatz, Gipfelnamen neben dem Punkt */
-    map.setLayoutProperty('quiz-lbl','text-radial-offset',Q.cat==='peak'?0.7:0);
-    map.setLayoutProperty('quiz-lbl','text-variable-anchor',Q.cat==='peak'?['top','bottom','left','right']:['center']);
+    map.setLayoutProperty('quiz-lbl','text-radial-offset',isPt()?0.7:0);
+    map.setLayoutProperty('quiz-lbl','text-variable-anchor',isPt()?['top','bottom','left','right']:['center']);
     map.getSource('quiz-lbl').setData({type:'FeatureCollection',features:Q.mode==='learn'?labels():[]});
   }
 }
 const setState=(it,g)=>{for(const id of fids(it))map.setFeatureState({source:src(),id},{g})};
 function paintAll(){
   map.removeFeatureState({source:'quiz-area'});map.removeFeatureState({source:'quiz-pt'});
-  if(Q.cat==='peak')map.getSource('quiz-pt').setData({type:'FeatureCollection',features:all.map(it=>({type:'Feature',id:it.pt,properties:{},geometry:{type:'Point',coordinates:it.ll}}))});
+  if(isPt())map.getSource('quiz-pt').setData({type:'FeatureCollection',features:all.map(it=>({type:'Feature',id:it.pt,properties:{},geometry:{type:'Point',coordinates:it.ll}}))});
   for(const it of all){const g=Q.res.get(it.id);if(g)setState(it,g)}
   if(Q.mode==='name'&&cur()&&!Q.over)setState(cur(),'target');
 }
@@ -92,6 +103,7 @@ function fitItem(it){
 /* ---------- Ablauf ---------- */
 function start(deck){
   clearTimeout(Q.timer);Q.shown=null;
+  if((Q.cat==='lake'||Q.cat==='pass')&&!extra)loadExtra();
   all=items(Q.cat);Q.deck=shuffle(deck||all);Q.i=0;Q.wrong=0;Q.over=false;
   if(!deck)Q.res=new Map();else for(const it of Q.deck)Q.res.delete(it.id);
   if(!map.getSource('quiz-area'))return;
@@ -117,7 +129,7 @@ function say(text,g){const el=$('#qSay');el.textContent=text;el.dataset.g=g||''}
 function onMapClick(e){
   if(!Q.on||(Q.mode==='find'?Q.over||!cur():Q.mode!=='learn'))return;
   let hit=null;
-  if(Q.cat==='peak'){
+  if(isPt()){
     let best=isM()?34:24;
     for(const it of all){const p=map.project(it.ll),d=Math.hypot(p.x-e.point.x,p.y-e.point.y);if(d<best){best=d;hit=it}}
     if(!hit){say(t('Tippe auf einen der Punkte.'));return}
@@ -151,7 +163,7 @@ function render(keepSay){
   const box=$('#qMain'),it=cur(),n=Q.deck.length;
   const cnt=g=>[...Q.res.values()].filter(x=>x===g).length;
   $('#qProg').innerHTML=`<span>${Math.min(Q.i+(Q.over?1:0),n)} / ${n}</span>`+['green','yellow','orange','red'].map(g=>`<span class="qc" style="--c:${COL[g]}" title="${esc(t({green:'1. Versuch',yellow:'2. Versuch',orange:'3. Versuch',red:'aufgelöst'}[g]))}">${cnt(g)}</span>`).join('');
-  if(Q.cat==='peak'&&!all.length){box.innerHTML=`<p class="qhint">${t('Gipfeldaten werden geladen …')}</p>`;return}
+  if(isPt()&&!all.length){box.innerHTML=`<p class="qhint">${t(Q.cat==='peak'||extraP?'Daten werden geladen …':'Daten konnten nicht geladen werden.')}</p>`;return}
   if(!it){
     const miss=Q.deck.filter(x=>Q.res.get(x.id)!=='green');
     box.innerHTML=`<p class="qq"><b>${t('Geschafft!')}</b></p><p class="qhint">${esc(t('{a} von {n} im ersten Versuch richtig.',{a:Q.deck.filter(x=>Q.res.get(x.id)==='green').length,n}))}</p>
@@ -161,7 +173,7 @@ function render(keepSay){
   if(!keepSay)say('');
   if(Q.mode==='learn'){
     $('#qProg').innerHTML='';
-    box.innerHTML=`<p class="qhint">${esc(t(Q.cat==='peak'?'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Gipfel an, um ihn hervorzuheben.':'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.',{n:all.length}))}</p>
+    box.innerHTML=`<p class="qhint">${esc(t(isPt()?'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Punkt an, um ihn hervorzuheben.':'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.',{n:all.length}))}</p>
       <div class="qbtns"><button id="qGo" class="pri" type="button">${t('Quiz starten')}</button></div>`;
     return;
   }
@@ -169,7 +181,7 @@ function render(keepSay){
   box.innerHTML=Q.mode==='find'
     ?`<p class="qq">${t('Wo liegt')}</p><p class="qname">${esc(it.name)}${it.ele?` <small>${fmt(it.ele)} m</small>`:''}</p>
       <div class="qbtns">${Q.over?`<button id="qNext" class="pri" type="button">${t('Weiter')}</button>`:`<button id="qSkip" type="button">${t('Auflösen')}</button>`}</div>`
-    :`<p class="qq">${t(Q.cat==='muni'?'Wie heißt die markierte Gemeinde?':Q.cat==='tal'?'Wie heißt das markierte Tal?':'Wie heißt der markierte Gipfel?')}${it.ele?` <small>${fmt(it.ele)} m</small>`:''}</p>
+    :`<p class="qq">${t(Q.cat==='muni'?'Wie heißt die markierte Gemeinde?':Q.cat==='tal'?'Wie heißt das markierte Tal?':Q.cat==='lake'?'Wie heißt der markierte See?':Q.cat==='pass'?'Wie heißt der markierte Pass bzw. das Joch?':'Wie heißt der markierte Gipfel?')}${it.ele?` <small>${fmt(it.ele)} m</small>`:''}</p>
       ${Q.over?`<p class="qname">${esc(it.name)}</p><div class="qbtns"><button id="qNext" class="pri" type="button">${t('Weiter')}</button></div>`
       :`<form class="qform" id="qForm"><input id="qIn" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${esc(t('Name eingeben'))}" placeholder="${esc(t('Name eingeben'))}"><button type="submit" class="pri">${t('Prüfen')}</button></form>
        <div class="qbtns"><button id="qSkip" type="button">${t('Auflösen')}</button><span class="qhint" id="qLeft">${esc(t(left===1?'noch 1 Versuch · 1 Tippfehler erlaubt':'noch {n} Versuche · 1 Tippfehler erlaubt',{n:left}))}</span></div>`}`;
