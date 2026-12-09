@@ -118,11 +118,8 @@ export default {
 "Panorama vom {name}":["Panorama dal {name}", "Panorama from {name}"],
 "{m} m · Gipfel bis {km} km":["{m} m · cime fino a {km} km", "{m} m · peaks up to {km} km"],
 "Lade Gelände …":["Carico terreno …", "Loading terrain …"],
-"Lade Gelände (Nahbereich) {a}/{b} …":["Carico terreno (zona vicina) {a}/{b} …", "Loading terrain (near range) {a}/{b} …"],
 "Berechne Sichtlinien …":["Calcolo linee di vista …", "Calculating lines of sight …"],
 "Keine Gipfel aus der Datenbank sichtbar.":["Nessuna cima del database visibile.", "No peaks from the database visible."],
-"{x}-fach überhöht":["esagerato {x}×", "{x}× vertical exaggeration"],
-"nicht überhöht":["non esagerato", "no vertical exaggeration"],
 "Hm":["m disl.", "m gain"],
 "Weg":["Sentiero", "Path"],
 "Lade Wegenetz aus OpenStreetMap …":["Carico rete sentieri da OpenStreetMap …", "Loading path network from OpenStreetMap …"],
@@ -244,8 +241,6 @@ export default {
 "Bildwinkel":["Angolo di campo", "Field of view"],
 "Seitlich wischen = Kompass korrigieren":["Scorri di lato = correggi bussola", "Swipe sideways = correct compass"],
 "Panorama schließen":["Chiudi panorama", "Close panorama"],
-"Panorama mit Gipfelnamen":["Panorama con nomi delle cime", "Panorama with peak names"],
-"Seitlich wischen zum Umsehen · Gipfel antippen für Details":["Scorri di lato per guardarti intorno · tocca una cima per i dettagli", "Swipe sideways to look around · tap a peak for details"],
 "Wandern":["Escursionismo", "Hiking"],
 "Bergwandern":["Escursionismo di montagna", "Mountain hiking"],
 "Anspruchsvolles Bergwandern":["Escursionismo di montagna impegnativo", "Demanding mountain hiking"],
@@ -292,5 +287,8 @@ export default {
 "Wipptal":["Alta Valle Isarco", "Wipptal"],
 "Pustertal":["Val Pusteria", "Puster Valley"],
 "Tauferer Ahrntal":["Valli di Tures e Aurina", "Tauferer Ahrntal"],
-"Gadertal":["Val Badia", "Gadertal (Val Badia)"]
+"Gadertal":["Val Badia", "Gadertal (Val Badia)"],
+"3D-Sicht vom Gipfel mit Gipfel-, Tal- und Ortsnamen":["Vista 3D dalla cima con nomi di cime, valli e paesi","3D view from the summit with names of peaks, valleys and villages"],
+"Ziehen zum Umsehen · zwei Finger oder Mausrad zoomen · Gipfel antippen für Details":["Trascina per guardarti intorno · due dita o rotellina per lo zoom · tocca una cima per i dettagli","Drag to look around · two fingers or mouse wheel to zoom · tap a peak for details"],
+"Blick nach {d} ({a}°)":["Vista verso {d} ({a}°)","Looking {d} ({a}°)"]
 };

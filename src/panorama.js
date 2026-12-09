@@ -1,103 +1,133 @@
-import {$,esc,fmt} from './util.js';
-import {S,climbed} from './state.js';
-import {pname} from './map.js';
+import maplibregl from 'maplibre-gl';
+import {$,fmt} from './util.js';
+import {S} from './state.js';
+import {DEM,STYLES} from './config.js';
+import {distM} from './geo.js';
+import {map,pname} from './map.js';
 import {select} from './card.js';
 import {demLoad,eleAt} from './dem.js';
-import {horizonBands,placeLabels,visiblePeaks} from './panocalc.js';
-import {dec,dec01,t} from './i18n.js';
+import {visiblePeaks} from './panocalc.js';
+import {dec,lang,t} from './i18n.js';
 
-/* ---------- Gipfelpanorama: 360° vom gewählten Gipfel aus ---------- */
-const NEAR=25e3,FAR=60e3,BANDS=[4e3,12e3,30e3,FAR];
-const COL=['#3a463f','#5c6b70','#8794a0','#b7c2cc'];       // nah → fern (Luftperspektive)
+/* ---------- Gipfelpanorama: echte 3D-Sicht (Satellitenbild auf Gelände), Kamera steht am Gipfel ---------- */
+const PEAK_R=15e3,VALLEY_R=30e3,PLACE_R=15e3;          // Beschriftungs-Umkreis: Gipfel, Täler und Städte, Dörfer
 const DIRS=t('N,NO,O,SO,S,SW,W,NW').split(',');
-const PPD=12,TOP=170,A0=-30;                              // Pixel pro Grad, Platz für Beschriftung, Start-Azimut
-const pano={p:null,data:null,hits:[],run:0};
+const FOV=[15,75],PITCH=[60,100];                        // Zoom (Bildwinkel) und Blick nach unten/oben
+const pano={p:null,map:null,run:0,cam:null,bearing:0,pitch:88};
 
 const msg=m=>{$('#panoMsg').textContent=m||'';$('#panoMsg').style.display=m?'block':'none'};
-const ele=(lon,lat,d)=>d<NEAR?(eleAt(lon,lat,11)??eleAt(lon,lat,10)):eleAt(lon,lat,10);
+const clamp=(v,[a,b])=>Math.max(a,Math.min(b,v));
 function box(p,r){const dl=r/111000,dn=dl/Math.cos(p.lat*Math.PI/180);return[p.lon-dn,p.lat-dl,p.lon+dn,p.lat+dl]}
 
+/* Orte und Täler (vorab aus OSM, public/data/places.json) */
+let placesP=null;
+const places=()=>placesP??=fetch(import.meta.env.BASE_URL+'data/places.json').then(r=>r.ok?r.json():{places:[]}).then(j=>j.places||[]).catch(()=>{placesP=null;return[]});
+const plName=q=>(lang==='it'&&q.it)||q.name;
+
+/* MapLibre vergrößert Beschriftungen nahe der Kamera: Faktor min(4; 0,5 + 0,5·CAM_D/Entfernung).
+   Die Schriftgröße wird durch denselben Faktor geteilt, damit alle Namen gleich groß erscheinen. */
+const CAM_D=7000;                                        // Kamera → Kartenmittelpunkt (m); Beschriftungen bis 5·CAM_D
+const size=px=>['/',px,['min',4,['+',0.5,['/',CAM_D/2,['max',1,['get','d']]]]]];
+function style(){
+  const sat=structuredClone(STYLES.sat);
+  return{version:8,glyphs:sat.glyphs,
+    sources:{...sat.sources,dem:DEM(),
+      peaks:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
+      places:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+    terrain:{source:'dem',exaggeration:1},
+    sky:{'sky-color':'#6f9fd6','horizon-color':'#dce6ef','fog-color':'#cfdae4','sky-horizon-blend':0.7,'horizon-fog-blend':0.7,'fog-ground-blend':0.92,'atmosphere-blend':0},
+    layers:[...sat.layers,
+      {id:'pl-valley',type:'symbol',source:'places',filter:['==',['get','k'],'valley'],
+        layout:{'text-field':['get','name'],'text-font':['Noto Sans Italic'],'text-size':size(15),'text-transform':'uppercase','text-letter-spacing':0.12,
+          'text-max-width':12,'symbol-sort-key':['get','d']},
+        paint:{'text-color':'#d9ecff','text-halo-color':'rgba(10,30,50,.85)','text-halo-width':1.6}},
+      {id:'pl-place',type:'symbol',source:'places',filter:['!=',['get','k'],'valley'],
+        layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':size(12),'text-max-width':10,'symbol-sort-key':['get','d']},
+        paint:{'text-color':'#fff5d6','text-halo-color':'rgba(0,0,0,.75)','text-halo-width':1.4}},
+      {id:'pk-dot',type:'circle',source:'peaks',paint:{'circle-radius':4,'circle-color':'#d42a20','circle-stroke-color':'#fff','circle-stroke-width':1.5,
+        'circle-pitch-alignment':'viewport','circle-pitch-scale':'viewport'}},
+      {id:'pk',type:'symbol',source:'peaks',
+        layout:{'text-field':['format',['get','name'],{},'\n',{},['get','sub'],{'font-scale':0.8}],
+          'text-font':['Noto Sans Bold'],'text-size':size(14),'text-anchor':'bottom','text-offset':[0,-0.5],'text-max-width':12,'symbol-sort-key':['get','d']},
+        paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,.7)','text-halo-width':1.6}}]};
+}
+
+/* Kamera fest am Gipfel, nur Blickrichtung, Neigung und Bildwinkel ändern sich.
+   MapLibre stellt die Kamera hinter den Kartenmittelpunkt; der Mittelpunkt liegt hier CAM_D in
+   Blickrichtung, der Zoom ergibt sich aus Bildwinkel und Fensterhöhe. (Eigene Rechnung, weil
+   calculateCameraOptionsFromCameraLngLatAltRotation bei flachem Blick am Gelände scheitert.) */
+function aim(){
+  const m=pano.map;if(!m||!pano.cam)return;
+  const[lon,lat]=pano.cam.ll,R=Math.PI/180,fov=m.getVerticalFieldOfView()*R;
+  const mpp=CAM_D/(0.5*m.getContainer().clientHeight/Math.tan(fov/2));      // Meter pro Pixel am Mittelpunkt
+  const zoom=Math.log2(40075016.686*Math.cos(lat*R)/(512*mpp));
+  const h=CAM_D*Math.sin(pano.pitch*R),br=pano.bearing*R;
+  m.jumpTo({center:[lon+h*Math.sin(br)/(111320*Math.cos(lat*R)),lat+h*Math.cos(br)/110540],elevation:pano.cam.alt-CAM_D*Math.cos(pano.pitch*R),
+    zoom,pitch:pano.pitch,bearing:pano.bearing});
+  const b=(pano.bearing%360+360)%360;
+  $('#panoEx').textContent=t('Blick nach {d} ({a}°)',{d:DIRS[Math.round(b/45)%8],a:Math.round(b)});
+}
+
 export async function openPano(p){
-  const run=++pano.run;pano.p=p;pano.data=null;
+  const run=++pano.run;pano.p=p;closeMap();
   $('#pano').hidden=false;document.body.classList.add('panoopen');
-  $('#panoT').textContent=t('Panorama vom {name}',{name:pname(p)});$('#panoS').textContent=t('{m} m · Gipfel bis {km} km',{m:fmt(p.ele),km:FAR/1000});
-  const cv=$('#panoC');cv.width=cv.height=0;
+  $('#panoT').textContent=t('Panorama vom {name}',{name:pname(p)});
+  $('#panoS').textContent=t('{m} m · Gipfel bis {km} km',{m:fmt(p.ele),km:PEAK_R/1000});
   msg(t('Lade Gelände …'));
-  await demLoad(...box(p,FAR),10,(a,b)=>{if(run===pano.run)msg(t('Lade Gelände {a}/{b} …',{a,b}))});
-  if(run!==pano.run)return;
-  await demLoad(...box(p,NEAR),11,(a,b)=>{if(run===pano.run)msg(t('Lade Gelände (Nahbereich) {a}/{b} …',{a,b}))});
+  pano.bearing=map.getBearing();pano.pitch=88;pano.cam={ll:[p.lon,p.lat],alt:p.ele+25};
+  const m=pano.map=new maplibregl.Map({container:'panoMap',style:style(),attributionControl:false,centerClampedToGround:false,
+    center:[p.lon,p.lat],zoom:13,pitch:80,maxPitch:PITCH[1],
+    dragPan:false,dragRotate:false,scrollZoom:false,boxZoom:false,doubleClickZoom:false,touchZoomRotate:false,touchPitch:false,keyboard:false,
+    pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:150,renderWorldCopies:false});
+  m.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+  const ready=new Promise(r=>m.once('load',r));
+  ready.then(()=>{if(run!==pano.run)return;
+    m.setVerticalFieldOfView(50);aim();
+    /* Gelände am Standort kann höher sein als die OSM-Höhe: Kamera knapp darüber halten */
+    m.once('idle',()=>{if(run!==pano.run)return;const g=m.queryTerrainElevation([p.lon,p.lat]);if(g!=null&&g+20>pano.cam.alt){pano.cam.alt=g+20;aim()}});
+  });
+  m.on('click','pk',e=>{const id=e.features[0]?.properties.id;if(id){closePano();select(id,true)}});
+  m.on('mouseenter','pk',()=>{m.getCanvas().style.cursor='pointer'});m.on('mouseleave','pk',()=>{m.getCanvas().style.cursor=''});
+
+  /* Beschriftungen: nur was vom Gipfel aus sichtbar ist (Geländemodell), im jeweiligen Umkreis */
+  await demLoad(...box(p,VALLEY_R),11,(a,b)=>{if(run===pano.run)msg(t('Lade Gelände {a}/{b} …',{a,b}))});
   if(run!==pano.run)return;
   msg(t('Berechne Sichtlinien …'));await new Promise(r=>setTimeout(r,30));
-  const o={lon:p.lon,lat:p.lat,h:p.ele+2};
-  const bands=horizonBands(o,ele,{bands:BANDS});
-  const vis=visiblePeaks(o,S.peaks.filter(q=>q.name&&q.id!==p.id),ele,{maxD:FAR});
-  if(run!==pano.run)return;
-  pano.data={bands,vis};msg(vis.length?'':t('Keine Gipfel aus der Datenbank sichtbar.'));
-  draw();
-  const sc=$('#panoSc');sc.scrollLeft=(180-A0)*PPD-sc.clientWidth/2;
+  const o={lon:p.lon,lat:p.lat,h:p.ele+2},z=(lon,lat)=>eleAt(lon,lat,11);
+  const peaks=visiblePeaks(o,S.peaks.filter(q=>q.name&&q.id!==p.id),z,{maxD:PEAK_R});
+  /* Täler und Orte gelten als sichtbar, wenn die Luft 150 m über dem Talboden bzw. 40 m über dem Ort zu sehen ist */
+  const near=(await places()).filter(q=>distM(p.lon,p.lat,q.lon,q.lat)<(q.k==='village'?PLACE_R:VALLEY_R));
+  const plVis=visiblePeaks(o,near.map(q=>({...q,ele:(z(q.lon,q.lat)??0)+(q.k==='valley'?150:40)})),z,{maxD:VALLEY_R,minD:300,tol:0.4});
+  await ready;if(run!==pano.run||!pano.map)return;
+  const pt=(c,props)=>({type:'Feature',geometry:{type:'Point',coordinates:c},properties:props});
+  m.getSource('peaks').setData({type:'FeatureCollection',features:peaks.map(v=>pt([v.p.lon,v.p.lat],
+    {id:v.p.id,name:pname(v.p),sub:`${fmt(v.p.ele)} m · ${dec(v.d/1000)} km`,d:Math.round(v.d)}))});
+  m.getSource('places').setData({type:'FeatureCollection',features:plVis.map(v=>pt([v.p.lon,v.p.lat],{k:v.p.k,name:plName(v.p),d:Math.round(v.d)}))});
+  msg(peaks.length?'':t('Keine Gipfel aus der Datenbank sichtbar.'));
 }
-export function closePano(){pano.run++;$('#pano').hidden=true;document.body.classList.remove('panoopen')}
-
-function draw(){
-  const D=pano.data;if(!D)return;
-  const sc=$('#panoSc'),cv=$('#panoC');
-  const near=D.bands[0],far=D.bands[D.bands.length-1];
-  let hi=-90,lo=90,loFar=90,loVis=90;for(let i=0;i<720;i++){hi=Math.max(hi,far[i]);lo=Math.min(lo,near[i]);loFar=Math.min(loFar,far[i])}
-  for(const v of D.vis){hi=Math.max(hi,v.el);loVis=Math.min(loVis,v.el)}
-  lo=Math.max(lo,Math.min(loFar-4,loVis-1),-25);const span=hi+1-lo;   // darunter ist nur noch Nahgelände ohne Gipfel
-  /* Fußzeile zuerst füllen, damit die gemessene Höhe stimmt */
-  $('#panoEx').textContent=t('{x}-fach überhöht',{x:3});cv.style.height='0px';
-  const W=sc.clientWidth,H=sc.clientHeight,A1=360+(-A0)+W/PPD+10,width=Math.ceil((A1-A0)*PPD);
-  const ex=Math.max(1,Math.min(3,(H-TOP-36)/(span*PPD)));
-  $('#panoEx').textContent=ex>1.05?t('{x}-fach überhöht',{x:dec01(ex)}):t('nicht überhöht');
-  let dpr=Math.min(devicePixelRatio||1,2);while(width*H*dpr*dpr>14e6&&dpr>1)dpr-=0.25;
-  cv.style.width=width+'px';cv.style.height=H+'px';cv.width=Math.round(width*dpr);cv.height=Math.round(H*dpr);
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-  const X=a=>(a-A0)*PPD,Y=e=>TOP+(hi+1-e)*PPD*ex,base=H-30;
-  const sky=g.createLinearGradient(0,0,0,base);sky.addColorStop(0,'#5d8fbf');sky.addColorStop(.75,'#cfe0ec');sky.addColorStop(1,'#e9f0f3');
-  g.fillStyle=sky;g.fillRect(0,0,width,H);
-  const at=(arr,a)=>arr[Math.round((((a%360)+360)%360)*2)%720];
-  for(let b=D.bands.length-1;b>=0;b--){
-    g.beginPath();g.moveTo(X(A0),base);
-    for(let a=A0;a<=A1;a+=0.5)g.lineTo(X(a),Math.min(base,Y(at(D.bands[b],a))));
-    g.lineTo(X(A1),base);g.closePath();g.fillStyle=COL[b];g.fill();
-  }
-  // Himmelsrichtungen
-  g.fillStyle='#1d2a24';g.fillRect(0,base,width,H-base);
-  g.font='600 13px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';
-  for(let a=Math.ceil(A0/10)*10;a<=A1;a+=10){const n=((a%360)+360)%360,x=X(a);
-    g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x,base,1,n%45?5:9);
-    if(n%45===0){g.font='700 14px Barlow, sans-serif';g.fillStyle=n===0?'#ff6b5f':'#fff';g.fillText(DIRS[n/45],x,base+19)}
-    else{g.font='500 11px Barlow, sans-serif';g.fillStyle='rgba(255,255,255,.6)';g.fillText(n+'°',x,base+19)}}
-  // Gipfel
-  const list=[];for(const v of D.vis)for(const k of[-360,0,360]){const a=v.az+k;if(a>=A0&&a<=A1)list.push({...v,az:a})}
-  const L=placeLabels(list,X,18);pano.hits=[];
-  for(const v of L){
-    const x=v.x,y=Y(v.el),top=Math.min(TOP-6,y-12);
-    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1;g.beginPath();g.moveTo(x+.5,y-5);g.lineTo(x+.5,top);g.stroke();
-    g.fillStyle=climbed[v.p.id]?'#d42a20':'#fff';g.strokeStyle='#1d2a24';g.lineWidth=1.4;g.beginPath();g.arc(x,y,4,0,7);g.fill();g.stroke();
-    g.save();g.translate(x,top-3);g.rotate(-Math.PI/3);g.textAlign='left';g.textBaseline='middle';
-    g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.5)';g.fillStyle='#fff';g.font='700 14px Barlow, sans-serif';g.strokeText(pname(v.p),0,-6);g.fillText(pname(v.p),0,-6);
-    g.font='500 11px Barlow, sans-serif';const t2=`${fmt(v.p.ele)} m · ${dec(v.d/1000)} km`;g.strokeText(t2,0,8);g.fillText(t2,0,8);g.restore();
-    pano.hits.push({x,y0:0,y1:y+10,p:v.p});
-  }
-}
+function closeMap(){if(pano.map){pano.map.remove();pano.map=null}}
+export function closePano(){pano.run++;closeMap();$('#pano').hidden=true;document.body.classList.remove('panoopen');msg('')}
 
 export function init(){
   $('#panoX').onclick=closePano;
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pano').hidden)closePano()});
-  const sc=$('#panoSc');
-  /* endlos drehen: an den Rändern um 360° springen */
-  sc.addEventListener('scroll',()=>{const f=360*PPD;if(sc.scrollLeft<5*PPD)sc.scrollLeft+=f;else if(sc.scrollLeft>(5-A0)*PPD+f)sc.scrollLeft-=f});
-  /* Maus: ziehen und Mausrad drehen das Panorama (am Handy scrollt der Finger nativ) */
-  let drag=null;
-  sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,s:sc.scrollLeft,moved:false};sc.classList.add('grab')});
-  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;sc.scrollLeft=drag.s-dx});
-  addEventListener('pointerup',()=>{if(!drag)return;setTimeout(()=>{drag=null},0);sc.classList.remove('grab')});
-  sc.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){sc.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-  $('#panoC').addEventListener('click',e=>{
-    if(drag?.moved)return;
-    const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-    const h=pano.hits.find(h=>Math.abs(h.x-x)<14&&y>h.y0&&y<h.y1);if(h){closePano();select(h.p.id,true)}});
-  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$('#pano').hidden)draw()},150)});
+  const el=$('#panoMap');
+  addEventListener('keydown',e=>{if($('#pano').hidden)return;
+    if(e.key==='Escape'){closePano();return}
+    if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return;e.preventDefault();
+    if(e.key==='ArrowLeft')pano.bearing-=10;if(e.key==='ArrowRight')pano.bearing+=10;
+    if(e.key==='ArrowUp')pano.pitch=clamp(pano.pitch+3,PITCH);if(e.key==='ArrowDown')pano.pitch=clamp(pano.pitch-3,PITCH);aim()});
+  /* Ziehen dreht und neigt den Blick (Bild folgt dem Finger), zwei Finger oder Mausrad zoomen */
+  const pts=new Map();let pinch=null;
+  const degPx=()=>(pano.map?.getVerticalFieldOfView()??50)/Math.max(1,el.clientHeight);
+  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),f:pano.map?.getVerticalFieldOfView()??50}}});
+  el.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q||!pano.map)return;
+    if(pts.size===2&&pinch){q.x=e.clientX;q.y=e.clientY;const[a,b]=[...pts.values()];
+      pano.map.setVerticalFieldOfView(clamp(pinch.f*pinch.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),FOV));aim();return}
+    const k=degPx();pano.bearing-=(e.clientX-q.x)*k;pano.pitch=clamp(pano.pitch+(e.clientY-q.y)*k,PITCH);
+    q.x=e.clientX;q.y=e.clientY;aim()});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);
+  el.addEventListener('wheel',e=>{if(!pano.map)return;e.preventDefault();
+    pano.map.setVerticalFieldOfView(clamp(pano.map.getVerticalFieldOfView()*Math.exp(e.deltaY*0.0015),FOV));aim()},{passive:false});
 }

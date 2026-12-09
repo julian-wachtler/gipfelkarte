@@ -27,9 +27,7 @@
 .panoh b{display:block;font:700 24px/1.1 "Barlow Condensed";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .panoh span{font-size:13px;opacity:.75}
 .panoh button{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;flex:none}
-.panosc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab}
-.panosc::-webkit-scrollbar{display:none}
-.panosc.grab{cursor:grabbing}
-.panosc canvas{display:block}
+.panomap{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab;background:#6f9fd6}
+.panomap:active{cursor:grabbing}
 .panof{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px max(10px,env(safe-area-inset-bottom));font-size:12px;opacity:.75}
 .pano .armsg{display:none}

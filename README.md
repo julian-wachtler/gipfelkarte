@@ -30,6 +30,7 @@ Die GitHub Action **Daten aktualisieren** läuft jeden Montag und committet neue
 | Landesgrenze, Gemeinden, Täler | ISTAT/openpolis → `src/data/geo.json` | fest |
 | Lawinengefahr | Euregio-Lawinenreport (CAAMLv6) | live |
 | Webcams | foto-webcam.eu → `public/data/webcams.json` (`npm run webcams`) | bei Bedarf |
+| Täler & Orte (Panorama) | OpenStreetMap → `public/data/places.json` (`npm run places`) | bei Bedarf |
 | Klimawerte für Tourentage | Open-Meteo-Archiv | live |
 | Schnee, Gipfelwetter | Open-Meteo | live |
 | 3D-Gelände | Mapterhorn | live |
