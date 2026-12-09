@@ -29,6 +29,8 @@ Die GitHub Action **Daten aktualisieren** läuft jeden Montag und committet neue
 | Aufstiege und Wegenetz | OpenStreetMap über Overpass | live je Gipfel |
 | Landesgrenze, Gemeinden, Täler | ISTAT/openpolis → `src/data/geo.json` | fest |
 | Lawinengefahr | Euregio-Lawinenreport (CAAMLv6) | live |
+| Webcams | foto-webcam.eu → `public/data/webcams.json` (`npm run webcams`) | bei Bedarf |
+| Klimawerte für Tourentage | Open-Meteo-Archiv | live |
 | Schnee, Gipfelwetter | Open-Meteo | live |
 | 3D-Gelände | Mapterhorn | live |
 | Höhen für Berechnungen | AWS Terrain Tiles (Terrarium) | live |

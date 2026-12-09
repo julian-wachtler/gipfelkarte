@@ -6,6 +6,7 @@ import {S,climbed,saveClimbed,saveTours,status,tourFor,ui} from './state.js';
 import {parseHash,peakUrl} from './permalink.js';
 import {wmo} from './weather.js';
 import {dayLength,hhmm,sunTimes} from './sun.js';
+import {nearCams} from './webcams.js';
 import {addTour,dayLabel,saveRoute,setView,showTour} from './tours.js';
 import {map,pname} from './map.js';
 import {refresh} from './list.js';
@@ -47,6 +48,7 @@ export function renderCard(){
     </dl>
     <div class="rt" id="rt"></div>
     <div class="wx" id="wx">Gipfelwetter wird geladen …</div>
+    <div class="cams" id="cams"></div>
     <button class="climb ${c?'c':''}" id="climb">${c?'✓ Bestiegen':'Als bestiegen markieren'}</button>
     ${c?`<div class="cl"><label>Datum<input type="date" id="cd" value="${esc(c.date||'')}"></label><label>Notiz<textarea id="cn" placeholder="Route, Wetter, mit wem …">${esc(c.note||'')}</textarea></label></div>`:''}
     ${tr?`<div class="plan on"><div class="plh"><b>✓ In deinen Touren</b><button id="planOpen" type="button">Öffnen</button></div>
@@ -55,7 +57,19 @@ export function renderCard(){
     <div class="links">${wl}${p.id.startsWith('n')?`<a href="https://www.openstreetmap.org/node/${p.id.slice(1)}" target="_blank" rel="noopener">OpenStreetMap</a>`:''}
       <a href="https://avalanche.report" target="_blank" rel="noopener">Lawinenreport</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a><button class="share" id="share" type="button">Link teilen</button></div>
     <p class="note">Schwierigkeit aus den OSM-Wegen am Gipfel (leichtester Zustieg), Schnee aus Wettermodell – beides nur Orientierung, vor jeder Tour offizielle Quellen prüfen.</p>`;
-  $('#card').classList.add('show');renderRoutes();
+  $('#card').classList.add('show');renderRoutes();loadCams(p);
+}
+/* Webcams (foto-webcam.eu, vorab geladen nach public/data/webcams.json) */
+let camsP=null;
+const camList=()=>camsP??=fetch(import.meta.env.BASE_URL+'data/webcams.json').then(r=>r.ok?r.json():{cams:[]}).then(j=>j.cams||[]).catch(()=>{camsP=null;return[]});
+export async function loadCams(p){
+  const L=nearCams(p,await camList());const el=$('#cams');if(!el||S.sel!==p)return;
+  if(!L.length){el.innerHTML='';return}
+  const v=Math.floor(Date.now()/6e5);
+  el.innerHTML=`<h3>Webcams in der Nähe</h3><div class="camg">${L.map(({cam:c,d,looks})=>`<a href="${esc(c.link)}" target="_blank" rel="noopener" class="cam">
+    <img src="${esc(c.img)}?v=${v}" alt="Webcam ${esc(c.name)}" loading="lazy" decoding="async" width="400" height="225" onerror="this.closest('.cam').classList.add('noimg')">
+    <b>${esc(c.name)}</b><small>${(d/1000).toFixed(1).replace('.',',')} km${looks?' · blickt Richtung Gipfel':''}</small></a>`).join('')}</div>
+    <p class="note">Bilder: foto-webcam.eu und Partner – antippen für die Webcam-Seite.</p>`;
 }
 export async function loadWeather(p){
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&elevation=${p.ele}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code&hourly=freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=Europe%2FRome`;
