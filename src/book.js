@@ -4,6 +4,7 @@ import {S,climbed} from './state.js';
 import {bookStats} from './bookstats.js';
 import {pname} from './map.js';
 import {LOC,t} from './i18n.js';
+import {getPhoto,photoIds,photoUrl} from './photos.js';
 
 /* ---------- Gipfelbuch-Ansicht: Statistik und alle bestiegenen Gipfel ---------- */
 const deDate=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString(LOC):t('ohne Datum')};
@@ -31,7 +32,16 @@ export function renderBook(){
   $('#bookSub').textContent=E.length?t('{n} bestiegen · höchster {m} m',{n:E.length,m:fmt(Math.max(...E.map(e=>e.ele)))}):t('noch leer');
   const open=document.querySelector('#bookBody .bmore')?.open;
   $('#bookBody').innerHTML=!E.length?`<div class="tempty"><b>${t('Dein Gipfelbuch ist leer')}</b><p>${t('Öffne auf der Karte einen Gipfel und tippe auf <b>„Als bestiegen markieren“</b>. Datum und Notiz kannst du danach eintragen.')}</p><button class="tomap" data-go="map" type="button">${t('Zur Karte')}</button></div>`
-    :statsHtml(E)+`<h3 class="th">${t('Alle Einträge')}</h3><ul class="list blist">${E.map(e=>`<li><button data-id="${esc(e.id)}"${e.known?'':' disabled'}><span class="d c"></span>
+    :statsHtml(E)+`<h3 class="th">${t('Alle Einträge')}</h3><ul class="list blist">${E.map(e=>`<li><button data-id="${esc(e.id)}"${e.known?'':' disabled'}><span class="d c" data-ph="${esc(e.id)}"></span>
       <span class="n"><span>${esc(e.name)}</span><small>${esc(deDate(e.date))}${e.note?' · '+esc(e.note):''}</small></span><span class="e">${fmt(e.ele)} m</span></button></li>`).join('')}</ul>`;
   if(open)$('#bookBody .bmore').open=true;
+  thumbs();
+}
+/* Mini-Bild statt Punkt, wenn es ein Foto gibt */
+async function thumbs(){
+  const ids=await photoIds();
+  for(const el of document.querySelectorAll('#bookBody [data-ph]')){
+    const id=el.dataset.ph;if(!ids.has(id))continue;
+    const url=photoUrl(id,await getPhoto(id));if(url&&el.isConnected){el.className='bth';el.style.backgroundImage=`url("${url}")`}
+  }
 }

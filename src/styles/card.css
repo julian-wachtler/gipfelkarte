@@ -37,3 +37,10 @@
 .cam b{display:block;font-weight:600;font-size:14px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cam small{display:block;color:var(--mut);font-size:12px}
 .cam.noimg img{visibility:hidden}
+/* Gipfelfoto */
+.cph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:10px;background:var(--field)}
+.cph button{min-height:44px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--ink);font-weight:600;padding:0 14px}
+.cph .phadd{width:100%}
+.phb{display:flex;gap:8px;margin-top:8px}
+.phb button{flex:1;border-style:solid}
+#phDel[data-sure]{border-color:var(--red);color:var(--red)}

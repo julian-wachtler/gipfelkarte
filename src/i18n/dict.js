@@ -332,5 +332,14 @@ export default {
 "Pässe & Jöcher":["Passi e gioghi", "Passes & cols"],
 "Wie heißt der markierte See?":["Come si chiama il lago evidenziato?", "What is the highlighted lake called?"],
 "Wie heißt der markierte Pass bzw. das Joch?":["Come si chiama il passo evidenziato?", "What is the highlighted pass called?"],
-"Daten konnten nicht geladen werden.":["Impossibile caricare i dati.", "The data could not be loaded."]
+"Daten konnten nicht geladen werden.":["Impossibile caricare i dati.", "The data could not be loaded."],
+"Foto hinzufügen":["Aggiungi foto", "Add photo"],
+"Foto ändern":["Cambia foto", "Change photo"],
+"Foto entfernen":["Rimuovi foto", "Remove photo"],
+"Wirklich entfernen?":["Rimuovere davvero?", "Really remove?"],
+"Dein Foto vom {name}":["La tua foto di {name}", "Your photo of {name}"],
+"Foto wird gespeichert …":["Salvo la foto …", "Saving photo …"],
+"Foto gespeichert – nur auf diesem Gerät.":["Foto salvata – solo su questo dispositivo.", "Photo saved – on this device only."],
+"Foto konnte nicht gespeichert werden.":["Impossibile salvare la foto.", "The photo could not be saved."],
+"Foto konnte nicht entfernt werden.":["Impossibile rimuovere la foto.", "The photo could not be removed."]
 };

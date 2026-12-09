@@ -14,6 +14,7 @@ import {LOC,dec,t} from './i18n.js';
 import {refresh} from './list.js';
 import {downloadGpx,findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
 import {cardShown,closeCard,fitPad} from './mobile.js';
+import {delPhoto,getPhoto,photoUrl,putPhoto} from './photos.js';
 
 /* ---------- Detailkarte ---------- */
 export const day=s=>new Date(s+'T12:00').toLocaleDateString(LOC,{weekday:'short'});
@@ -57,7 +58,8 @@ export function renderCard(){
     <div class="wx" id="wx">${t('Gipfelwetter wird geladen …')}</div>
     <div class="cams" id="cams"></div>
     <button class="climb ${c?'c':''}" id="climb">${c?t('✓ Bestiegen'):t('Als bestiegen markieren')}</button>
-    ${c?`<div class="cl"><label>${t('Datum')}<input type="date" id="cd" value="${esc(c.date||'')}"></label><label>${t('Notiz')}<textarea id="cn" placeholder="${esc(t('Route, Wetter, mit wem …'))}">${esc(c.note||'')}</textarea></label></div>`:''}
+    ${c?`<div class="cl"><label>${t('Datum')}<input type="date" id="cd" value="${esc(c.date||'')}"></label><label>${t('Notiz')}<textarea id="cn" placeholder="${esc(t('Route, Wetter, mit wem …'))}">${esc(c.note||'')}</textarea></label>
+      <div class="cph" id="cph"></div><input type="file" id="phIn" accept="image/*" hidden></div>`:''}
     ${tr?`<div class="plan on"><div class="plh"><b>${t('✓ In deinen Touren')}</b><button id="planOpen" type="button">${t('Öffnen')}</button></div>
       <label>${t('Tourdatum')}<input type="date" id="pd" value="${esc(tr.date)}"></label><small>${esc(planHint(tr.date))}</small></div>`
       :`<button class="planb" id="plan" type="button">${t('Tour planen')}</button>`}
@@ -65,7 +67,15 @@ export function renderCard(){
       <a href="https://avalanche.report" target="_blank" rel="noopener">${t('Lawinenreport')}</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a><button class="share" id="share" type="button">${t('Link teilen')}</button></div>
     <p class="note">${t('Schwierigkeit aus den OSM-Wegen am Gipfel (leichtester Zustieg), Schnee aus Wettermodell – beides nur Orientierung, vor jeder Tour offizielle Quellen prüfen.')}</p>`;
   if(keepWx!=null)$('#wx').innerHTML=keepWx;
-  $('#card').dataset.pid=p.id;$('#card').classList.add('show');renderRoutes();loadCams(p);
+  $('#card').dataset.pid=p.id;$('#card').classList.add('show');renderRoutes();loadCams(p);if(c)loadPhoto(p);
+}
+/* Gipfelfoto im Gipfelbuch-Bereich der Karte */
+async function loadPhoto(p){
+  const blob=await getPhoto(p.id),el=$('#cph');if(!el||S.sel!==p)return;
+  const url=photoUrl(p.id,blob);
+  el.innerHTML=url?`<img src="${url}" alt="${esc(t('Dein Foto vom {name}',{name:pname(p)}))}">
+      <div class="phb"><button id="phAdd" type="button">${t('Foto ändern')}</button><button id="phDel" type="button">${t('Foto entfernen')}</button></div>`
+    :`<button id="phAdd" class="phadd" type="button">${t('Foto hinzufügen')}</button>`;
 }
 const planHint=d=>d?t('{day} – Wetter dazu im Touren-Tab',{day:dayLabel(d)}):t('ohne Datum = Wunschliste');
 /* Webcams (foto-webcam.eu, vorab geladen nach public/data/webcams.json) */
@@ -111,6 +121,10 @@ $('#card').addEventListener('click',e=>{
   if(e.target.closest('#rtGo')){findRoutes(S.sel);return}
   if(e.target.closest('#rtGpx')){downloadGpx();return}
   if(e.target.id==='share'){sharePeak(S.sel);return}
+  if(e.target.id==='phAdd'){$('#phIn').click();return}
+  if(e.target.id==='phDel'){                                // zweimal tippen, damit kein Foto aus Versehen verloren geht
+    if(!e.target.dataset.sure){e.target.dataset.sure='1';e.target.textContent=t('Wirklich entfernen?');return}
+    const p=S.sel;delPhoto(p.id).then(()=>loadPhoto(p)).catch(()=>status(t('Foto konnte nicht entfernt werden.')));return}
   if(e.target.id==='panoGo'){openPano(S.sel);return}
   if(e.target.closest('#rtSave')){saveRoute(S.sel);renderRoutes();status(t('Route für die Tour gemerkt.'));return}
   if(e.target.id==='plan'){addTour(S.sel);renderCard();$('#pd')?.focus({preventScroll:true});return}
@@ -124,10 +138,17 @@ $('#card').addEventListener('click',e=>{
     saveClimbed();renderCard();refresh();
   }
 });
-$('#card').addEventListener('change',e=>{
-  if(e.target.id!=='pd'||!S.sel)return;const t=tourFor(S.sel.id);if(!t)return;
-  t.date=e.target.value;saveTours();const sm=e.target.closest('.plan').querySelector('small');
-  sm.textContent=planHint(t.date);refresh();
+$('#card').addEventListener('change',async e=>{
+  if(e.target.id==='phIn'&&S.sel){
+    const p=S.sel,f=e.target.files[0];e.target.value='';if(!f)return;
+    status(t('Foto wird gespeichert …'));
+    try{await putPhoto(p.id,f);status(t('Foto gespeichert – nur auf diesem Gerät.'));loadPhoto(p)}
+    catch{status(t('Foto konnte nicht gespeichert werden.'))}
+    return;
+  }
+  if(e.target.id!=='pd'||!S.sel)return;const tour=tourFor(S.sel.id);if(!tour)return;
+  tour.date=e.target.value;saveTours();const sm=e.target.closest('.plan').querySelector('small');
+  sm.textContent=planHint(tour.date);refresh();
 });
 $('#card').addEventListener('input',e=>{
   if(!S.sel||!climbed[S.sel.id])return;
