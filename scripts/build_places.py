@@ -52,9 +52,12 @@ def main() -> None:
         kind = "valley" if t.get("natural") == "valley" else t["place"]
         out.append({"k": kind, "name": t.get("name:de") or t["name"], "it": t.get("name:it", ""),
                     "lon": round(lon, 5), "lat": round(lat, 5)})
-    out.sort(key=lambda p: (p["k"], p["name"]))
+    out.sort(key=lambda p: (p["k"], p["name"], p["lon"], p["lat"]))
+    if OUT_FILE.exists() and json.loads(OUT_FILE.read_text(encoding="utf-8")).get("places") == out:
+        log("Keine Änderungen.")
+        return
     OUT_FILE.write_text(json.dumps({"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                                    "places": out}, ensure_ascii=False, separators=(",", ":")))
+                                    "places": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     counts = {k: sum(p["k"] == k for p in out) for k in ("valley", "town", "village")}
     log(f"{OUT_FILE.relative_to(ROOT)}: {counts}")
 
