@@ -27,3 +27,4 @@
 .status.show{display:block}
 .maplibregl-popup-content{font:14px Barlow,sans-serif;color:#1d2a24;border-radius:8px}
 .rbtn.gpx{margin-top:10px;min-height:44px}
+.links .share{border:0;background:none;padding:0;color:var(--forest);font-weight:600;text-decoration:underline;font-size:14px}

@@ -2,7 +2,8 @@ import GEO from './data/geo.json';
 import {$,esc,fmt} from './util.js';
 import {AV,DIFF} from './config.js';
 import {MUNI} from './geo.js';
-import {S,climbed,saveClimbed,ui} from './state.js';
+import {S,climbed,saveClimbed,status,ui} from './state.js';
+import {parseHash,peakUrl} from './permalink.js';
 import {map,pname} from './map.js';
 import {refresh} from './list.js';
 import {downloadGpx,findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
@@ -15,6 +16,7 @@ export function select(id,fly){
   const p=S.peaks.find(x=>x.id===id);if(!p)return;
   if(S.RT&&S.RT.pid!==p.id){S.RT=null;setRoutesGeo()}
   S.sel=p;
+  history.replaceState(history.state,'',peakUrl(location.href,p.id));
   if(map.getLayer('peak-sel'))map.setFilter('peak-sel',['==',['get','id'],p.id]);
   renderCard();refresh();cardShown(true);
   if(fly)map.flyTo({center:[p.lon,p.lat],zoom:13.2,pitch:ui.d3?64:0,bearing:map.getBearing()+(Math.random()*60-30),duration:2600,essential:true});
@@ -39,7 +41,7 @@ export function renderCard(){
     <button class="climb ${c?'c':''}" id="climb">${c?'✓ Bestiegen':'Als bestiegen markieren'}</button>
     ${c?`<div class="cl"><label>Datum<input type="date" id="cd" value="${esc(c.date||'')}"></label><label>Notiz<textarea id="cn" placeholder="Route, Wetter, mit wem …">${esc(c.note||'')}</textarea></label></div>`:''}
     <div class="links">${wl}${p.id.startsWith('n')?`<a href="https://www.openstreetmap.org/node/${p.id.slice(1)}" target="_blank" rel="noopener">OpenStreetMap</a>`:''}
-      <a href="https://avalanche.report" target="_blank" rel="noopener">Lawinenreport</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a></div>
+      <a href="https://avalanche.report" target="_blank" rel="noopener">Lawinenreport</a><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a><button class="share" id="share" type="button">Link teilen</button></div>
     <p class="note">Schwierigkeit aus den OSM-Wegen am Gipfel (leichtester Zustieg), Schnee aus Wettermodell – beides nur Orientierung, vor jeder Tour offizielle Quellen prüfen.</p>`;
   $('#card').classList.add('show');renderRoutes();
 }
@@ -54,11 +56,26 @@ export async function loadWeather(p){
   }catch{if(S.sel===p)$('#wx').textContent='Gipfelwetter gerade nicht erreichbar.'}
 }
 
+/* Link auf den Gipfel teilen: Teilen-Menü am Handy, sonst in die Zwischenablage */
+export async function sharePeak(p){
+  const url=peakUrl(location.href,p.id);
+  if(navigator.share){try{await navigator.share({title:`${pname(p)} – Gipfelkarte Südtirol`,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);status('Link kopiert.')}catch{status(url)}
+}
+/* #g=<id> in der Adresse öffnet den Gipfel */
+export function openFromHash(){
+  const id=parseHash(location.hash).g;if(!id||S.sel?.id===id||!S.peaks.length)return;
+  if(S.peaks.some(p=>p.id===id))select(id,true);else{status('Der Gipfel aus dem Link wurde nicht gefunden.');if(S.sel)history.replaceState(history.state,'',peakUrl(location.href,S.sel.id))}
+}
+
 export function init(){
+addEventListener('gk:peaks',openFromHash);
+addEventListener('hashchange',openFromHash);
 $('#card').addEventListener('click',e=>{
   if(e.target.id==='cx'){closeCard();return;$('#card').classList.remove('show');S.sel=null;S.RT=null;setRoutesGeo();map.getLayer('peak-sel')&&map.setFilter('peak-sel',['==',['get','id'],'']);refresh();return}
   if(e.target.closest('#rtGo')){findRoutes(S.sel);return}
   if(e.target.closest('#rtGpx')){downloadGpx();return}
+  if(e.target.id==='share'){sharePeak(S.sel);return}
   const rr=e.target.closest('.rr');if(rr){S.RT.sel=+rr.dataset.r;setRoutesGeo();renderRoutes();
     const c=S.RT.list[S.RT.sel].coords,b=c.reduce((a,[x,y])=>[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)],[1e9,1e9,-1e9,-1e9]);
     map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:fitPad(),pitch:ui.d3?55:0,duration:1200});return}

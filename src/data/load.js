@@ -15,9 +15,9 @@ export async function loadAll(force){
   catch(e){
     S.peaks=FALLBACK.map(([name,lat,lon,ele])=>{const m=muniOf(lon,lat);return{id:'f-'+name,name,it:'',ele,est:false,lat,lon,wiki:'',m,t:MUNI[m].t}});
     src('Gipfel',`Gipfel: OpenStreetMap nicht erreichbar, zeige ${FALLBACK.length} Hauptgipfel. Fehler: ${e.message}`);
-    status('OpenStreetMap nicht erreichbar – Details unten in der Seitenleiste.');refresh();
+    status('OpenStreetMap nicht erreichbar – Details unten in der Seitenleiste.');refresh();dispatchEvent(new Event('gk:peaks'));
     await Promise.all([loadAval().catch(()=>{}),loadSnow().catch(()=>{})]);refresh();return}
-  map.getSource('huts')?.setData(hutGeo());refresh();
+  map.getSource('huts')?.setData(hutGeo());refresh();dispatchEvent(new Event('gk:peaks'));
   const step=async(fn,k,label)=>{try{await fn(force);refresh();if(S.sel)renderCard()}catch(e){src(k,`${label}: nicht verfügbar (${e.message})`)}};
   await Promise.all([step(loadAval,'Aval','Lawinen'),step(loadSnow,'Snow','Schnee')]);
   await step(loadDiff,'Diff','Schwierigkeit');

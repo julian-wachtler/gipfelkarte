@@ -37,7 +37,9 @@ export function cardShown(show){
   requestAnimationFrame(updatePad);
 }
 export function closeCard(){
-  $('#card').classList.remove('show','tall');S.sel=null;S.RT=null;setRoutesGeo();
+  $('#card').classList.remove('show','tall');S.sel=null;
+  if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+  S.RT=null;setRoutesGeo();
   map.getLayer('peak-sel')&&map.setFilter('peak-sel',['==',['get','id'],'']);
   $('#panel').classList.remove('under');setSnap(S.snap);refresh();
 }
