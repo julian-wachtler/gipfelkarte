@@ -323,5 +323,9 @@ export default {
 "Wie heißt das markierte Tal?":["Come si chiama la valle evidenziata?", "What is the highlighted valley called?"],
 "Wie heißt der markierte Gipfel?":["Come si chiama la cima evidenziata?", "What is the highlighted peak called?"],
 "noch 1 Versuch · 1 Tippfehler erlaubt":["ancora 1 tentativo · 1 errore di battitura ammesso", "1 try left · 1 typo allowed"],
-"noch {n} Versuche · 1 Tippfehler erlaubt":["ancora {n} tentativi · 1 errore di battitura ammesso", "{n} tries left · 1 typo allowed"]
+"noch {n} Versuche · 1 Tippfehler erlaubt":["ancora {n} tentativi · 1 errore di battitura ammesso", "{n} tries left · 1 typo allowed"],
+"Lernen":["Impara", "Learn"],
+"Quiz starten":["Inizia il quiz", "Start quiz"],
+"Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Gipfel an, um ihn hervorzuheben.":["Tutti i {n} nomi sono sulla mappa – ingrandendo ne vedi di più. Tocca una cima per evidenziarla.", "All {n} names are on the map – zoom in to see more. Tap a peak to highlight it."],
+"Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.":["Tutti i {n} nomi sono sulla mappa – ingrandendo ne vedi di più. Tocca un'area per evidenziarla.", "All {n} names are on the map – zoom in to see more. Tap an area to highlight it."]
 };
