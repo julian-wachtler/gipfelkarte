@@ -20,6 +20,7 @@ import {init as initDraw} from './draw.js';
 import {init as initWorld} from './world.js';
 import {init as initSun} from './sunshade.js';
 import {init as initFar} from './farview.js';
+import {init as initRadar} from './radar.js';
 import {status} from './state.js';
 import {t,translateDom} from './i18n.js';
 
@@ -36,6 +37,7 @@ initDraw();
 initWorld();
 initSun();
 initFar();
+initRadar();
 initControls();
 
 /* Offline: Service Worker nur im fertigen Build (im Dev-Server würde er alte Module ausliefern) */

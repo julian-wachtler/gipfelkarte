@@ -412,5 +412,13 @@ export default {
 "Am weitesten: {name}, {km} km":["La più lontana: {name}, {km} km", "Farthest: {name}, {km} km"],
 "Hohe Alpengipfel ab 2.800 m, gerechnet mit Erdkrümmung und Geländemodell – bei klarer Sicht.":["Alte cime alpine da 2.800 m, calcolate con curvatura terrestre e modello del terreno – con visibilità limpida.", "High Alpine peaks from 2,800 m, calculated with earth curvature and terrain model – in clear weather."],
 "Rechne Sichtlinien bis 250 km …":["Calcolo linee di vista fino a 250 km …", "Calculating lines of sight up to 250 km …"],
-"Fernsicht konnte nicht berechnet werden.":["Impossibile calcolare la vista lontana.", "The far view could not be calculated."]
+"Fernsicht konnte nicht berechnet werden.":["Impossibile calcolare la vista lontana.", "The far view could not be calculated."],
+"Regenradar gerade nicht erreichbar.":["Radar pioggia non raggiungibile al momento.", "Rain radar is not reachable right now."],
+"Vorhersage":["Previsione", "Forecast"],
+"aktuell":["attuale", "current"],
+"vor {n} min":["{n} min fa", "{n} min ago"],
+"Lade Radar …":["Carico radar …", "Loading radar …"],
+"Regenradar":["Radar pioggia", "Rain radar"],
+"Regen und Schnee der letzten 2 Stunden, alle 10 Minuten. Hell = schwach, dunkel = stark.":["Pioggia e neve delle ultime 2 ore, ogni 10 minuti. Chiaro = debole, scuro = forte.", "Rain and snow over the last 2 hours, every 10 minutes. Light = weak, dark = heavy."],
+"Zeitpunkt":["Momento", "Point in time"]
 };

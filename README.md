@@ -35,6 +35,7 @@ Die GitHub Action **Daten aktualisieren** läuft jeden Montag und committet neue
 | Alpengipfel ab 2.800 m (Fernsicht) | OpenStreetMap → `public/data/far.json` (`npm run far`) | wöchentlich vorab |
 | Klimawerte für Tourentage | Open-Meteo-Archiv | live |
 | Schnee, Gipfelwetter | Open-Meteo | live |
+| Regenradar (letzte 2 Stunden) | RainViewer | live |
 | 3D-Gelände | Mapterhorn | live |
 | Höhen für Berechnungen (Sichtlinien, Schatten, Fernsicht) | AWS Terrain Tiles (Terrarium) | live |
 | Orthofoto 2023, Relief 0,5 m | Land Südtirol, CC0 | live |
@@ -55,6 +56,7 @@ src/ar.js             Kamera-Gipfelsucher mit Horizont und Sichtbarkeitstest
 src/dem.js            Geländemodell-Kacheln (Höhenabfragen)
 src/sunshade.js       Sonne & Schatten: Zeitregler, Schattenebene, Sonnenzeiten am Punkt
 src/farview.js        Weiteste Fernsicht vom Gipfel
+src/radar.js          Regenradar: Niederschlag der letzten 2 Stunden zum Abspielen
 src/terrainworker.js  Web Worker: Schattenkacheln, Sonnenzeiten, Fernsicht aus dem Geländemodell
 src/geo.js            Punkt-in-Polygon, Gemeinde- und Talzuordnung
 src/mobile.js         Bottom-Sheets, Snap-Punkte, Aktionsknöpfe

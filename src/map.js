@@ -146,8 +146,8 @@ map.on('style.load',()=>{
     paint:{'text-color':ui.sat?'#ffffff':'#1d2a24','text-halo-color':ui.sat?'rgba(0,0,0,.75)':'rgba(255,255,255,.92)','text-halo-width':1.6}});
   paint();
 });
-map.on('click','peak-dot',e=>{if(!S.drawing&&!S.sun)select(e.features[0].properties.id,true)});
-map.on('click','hut-dot',e=>{if(S.drawing||S.sun)return;const p=e.features[0].properties;new maplibregl.Popup({offset:8}).setLngLat(e.lngLat).setHTML(`<b>${esc(p.name)}</b>${p.ele?`<br>${fmt(p.ele)} m`:''}`).addTo(map)});
+map.on('click','peak-dot',e=>{if(!S.drawing&&!S.sun&&!S.radar)select(e.features[0].properties.id,true)});
+map.on('click','hut-dot',e=>{if(S.drawing||S.sun||S.radar)return;const p=e.features[0].properties;new maplibregl.Popup({offset:8}).setLngLat(e.lngLat).setHTML(`<b>${esc(p.name)}</b>${p.ele?`<br>${fmt(p.ele)} m`:''}`).addTo(map)});
 for(const l of['peak-dot','hut-dot']){map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')}
 
 
