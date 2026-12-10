@@ -22,13 +22,30 @@ export function syncUi(){
   if(ui.diff.length)$('#dDiff').open=true;
   for(const[id,k]of[['#tOnly','only'],['#tNo','unnamed'],['#tHuts','huts'],['#tAvh','avh'],['#t3d','d3'],['#tSat','sat']])$(id).setAttribute('aria-pressed',ui[k]);
   legend();
-  const n=activeFilters();$('#mfN').textContent=n;$('#mfN').classList.toggle('on',n>0);
+  const n=activeFilters();$('#mfN').textContent=n;$('#mfN').classList.toggle('on',n>0);$('#fActive').textContent=n||'';
   $('#f3d').setAttribute('aria-pressed',ui.d3);$('#fSat').setAttribute('aria-pressed',ui.sat);
 }
 export const set=(k,v,fn)=>{ui[k]=v;saveUi();syncUi();(fn||refresh)()};
 export const hs=e=>{let a=+$('#hMin').value,b=+$('#hMax').value;if(a>b){if(e.target.id==='hMin')a=b;else b=a}ui.hMin=a;ui.hMax=b;saveUi();syncUi();refresh()};
 
+/* Menü-Tabs (Gipfel · Ebenen · Werkzeuge); Pfeiltasten wechseln zwischen den Tabs */
+export function showTab(k){
+  $('#panel').dataset.tab=k;
+  for(const b of document.querySelectorAll('.ptabs [role=tab]')){const on=b.dataset.tab===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#'+b.getAttribute('aria-controls')).hidden=!on}
+}
+function initTabs(){
+  const tabs=[...document.querySelectorAll('.ptabs [role=tab]')];
+  $('.ptabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)showTab(b.dataset.tab)});
+  $('.ptabs').addEventListener('keydown',e=>{
+    const i=tabs.indexOf(document.activeElement);if(i<0)return;
+    const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(j==null)return;
+    e.preventDefault();const b=tabs[(j+tabs.length)%tabs.length];showTab(b.dataset.tab);b.focus();
+  });
+  showTab('peaks');
+}
+
 export function init(){
+initTabs();
 $('#tal').innerHTML=`<option value="-1">${t('alle Täler')}</option>`+GEO.tals.map((x,i)=>`<option value="${i}">${esc(t(x))}</option>`).join('');
 $('#diff').innerHTML=[1,2,3,4,5,6,7,8,0].map(k=>`<button data-d="${k}" aria-pressed="false" title="${esc(t(DIFF[k][1]))}"><i style="background:${DIFF[k][2]}"></i>${esc(t(DIFF[k][0]))}${k===0?' '+t('kein Weg'):k===8?' '+t('unbewertet'):''}</button>`).join('');
 $('#lang').value=lang;$('#lang').onchange=e=>setLang(e.target.value);

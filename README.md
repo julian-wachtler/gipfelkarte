@@ -36,6 +36,7 @@ Die GitHub Action **Daten aktualisieren** läuft jeden Montag und committet neue
 | Klimawerte für Tourentage | Open-Meteo-Archiv | live |
 | Schnee, Gipfelwetter | Open-Meteo | live |
 | Regenradar (letzte 2 Stunden) | RainViewer | live |
+| Satellitenbild der letzten 7 Tage | NASA EOSDIS GIBS (VIIRS) | live |
 | 3D-Gelände | Mapterhorn | live |
 | Höhen für Berechnungen (Sichtlinien, Schatten, Fernsicht) | AWS Terrain Tiles (Terrarium) | live |
 | Orthofoto 2023, Relief 0,5 m | Land Südtirol, CC0 | live |
@@ -57,6 +58,7 @@ src/dem.js            Geländemodell-Kacheln (Höhenabfragen)
 src/sunshade.js       Sonne & Schatten: Zeitregler, Schattenebene, Sonnenzeiten am Punkt
 src/farview.js        Weiteste Fernsicht vom Gipfel
 src/radar.js          Regenradar: Niederschlag der letzten 2 Stunden zum Abspielen
+src/orbit.js          Satellitenbild von heute (NASA), letzte 7 Tage zum Durchblättern
 src/terrainworker.js  Web Worker: Schattenkacheln, Sonnenzeiten, Fernsicht aus dem Geländemodell
 src/geo.js            Punkt-in-Polygon, Gemeinde- und Talzuordnung
 src/mobile.js         Bottom-Sheets, Snap-Punkte, Aktionsknöpfe

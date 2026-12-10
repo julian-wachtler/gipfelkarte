@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {dayLength,hhmm,horizon,romeDate,romeNow,sunPos,sunTimes} from '../src/sun.js';
+import {dayLength,hhmm,horizon,lastDays,romeDate,romeNow,sunPos,sunTimes} from '../src/sun.js';
 
 const min=(a,b)=>Math.abs(a-b)/6e4;
 
@@ -52,5 +52,12 @@ describe('romeDate',()=>{
   });
   it('round-trips with romeNow',()=>{
     const d=romeDate('2026-08-15',17*60+5);expect(romeNow(d)).toEqual({iso:'2026-08-15',min:17*60+5});
+  });
+});
+
+describe('lastDays',()=>{
+  it('counts back across month and year ends',()=>{
+    expect(lastDays('2027-01-02',4)).toEqual(['2027-01-02','2027-01-01','2026-12-31','2026-12-30']);
+    expect(lastDays('2028-03-01',2)).toEqual(['2028-03-01','2028-02-29']);
   });
 });

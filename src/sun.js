@@ -51,3 +51,10 @@ export function romeNow(now=new Date()){
   const p=Object.fromEntries(romeFmt.formatToParts(now).map(x=>[x.type,+x.value]));
   return{iso:`${p.year}-${String(p.month).padStart(2,'0')}-${String(p.day).padStart(2,'0')}`,min:p.hour*60+p.minute};
 }
+
+/* die letzten n Tage als JJJJ-MM-TT, today zuerst */
+export function lastDays(today,n){
+  const[y,m,d]=today.split('-').map(Number),out=[];
+  for(let k=0;k<n;k++)out.push(new Date(Date.UTC(y,m-1,d-k)).toISOString().slice(0,10));
+  return out;
+}

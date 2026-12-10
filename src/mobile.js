@@ -30,7 +30,7 @@ export function setSnap(s){
 }
 export function layout(){
   const ctl=$('.ctl');
-  if(isM()&&ctl.parentElement.id!=='fbody'){$('#fbody').appendChild(ctl);$('#dDiff').open=true}
+  if(isM()&&ctl.parentElement.id!=='fbody'){$('#fbody').appendChild(ctl);$('#dDiff').open=true;$('#dFilter').open=true}
   if(!isM()&&ctl.parentElement.id==='fbody'){$('#panel').insertBefore(ctl,$('#list'));closeFilters()}
   if(!isM())$('#panel').classList.remove('under');
   setSnap(S.snap);
