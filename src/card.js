@@ -8,6 +8,7 @@ import {wmo} from './weather.js';
 import {dayLength,hhmm,sunTimes} from './sun.js';
 import {nearCams} from './webcams.js';
 import {openPano} from './panorama.js';
+import {clearFar} from './farview.js';
 import {addTour,dayLabel,saveRoute,setView,showTour} from './tours.js';
 import {altName,map,pname} from './map.js';
 import {LOC,dec,t} from './i18n.js';
@@ -22,6 +23,7 @@ export const day=s=>new Date(s+'T12:00').toLocaleDateString(LOC,{weekday:'short'
 export function select(id,fly){
   const p=S.peaks.find(x=>x.id===id);if(!p)return;
   if(S.RT&&S.RT.pid!==p.id){S.RT=null;setRoutesGeo()}
+  if(S.sel?.id!==p.id)clearFar();
   S.sel=p;
   if(S.view!=='map')setView('map');
   history.replaceState(history.state,'',peakUrl(location.href,p.id));
@@ -57,6 +59,7 @@ export function renderCard(){
     ${avalProblems(p)}
     <div class="rt" id="rt"></div>
     <button class="rbtn panob" id="panoGo" type="button">${t('Panorama vom Gipfel')}</button>
+    <div class="far" id="far"><button class="rbtn panob" id="farGo" type="button">${t('Weiteste Fernsicht')}</button></div>
     <div class="wx" id="wx">${t('Gipfelwetter wird geladen …')}</div>
     <div class="cams" id="cams"></div>
     <button class="climb ${c?'c':''}" id="climb">${c?t('✓ Bestiegen'):t('Als bestiegen markieren')}</button>

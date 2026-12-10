@@ -127,7 +127,7 @@ function render(){
 export function toggleDraw(on=!D.on){
   D.on=on;S.drawing=on;document.body.classList.toggle('drawing',on);
   for(const b of document.querySelectorAll('#tDraw,#fDraw'))b.setAttribute('aria-pressed',on);
-  if(on){layers();show(true);render();
+  if(on){dispatchEvent(new CustomEvent('gk:tool',{detail:'draw'}));layers();show(true);render();
     /* gespeicherte Route wieder ins Bild holen */
     const{coords}=track();if(coords.length>1){const b=coords.reduce((a,[x,y])=>[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)],[1e9,1e9,-1e9,-1e9]);
       map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:drawPad(),duration:900})}}
@@ -148,4 +148,5 @@ export function init(){
   $('#dUndo').onclick=undo;$('#dClear').onclick=clear;$('#dGpx').onclick=gpx;
   addEventListener('keydown',e=>{if(e.key==='Escape'&&D.on&&!e.target.closest('input,textarea,select'))toggleDraw(false)});
   addEventListener('gk:view',e=>{if(e.detail!=='map'&&D.on)toggleDraw(false)});
+  addEventListener('gk:tool',e=>{if(e.detail!=='draw'&&D.on)toggleDraw(false)});
 }

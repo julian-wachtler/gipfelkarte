@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {STEPS,angleTo,horizonBands,placeLabels,visiblePeaks} from '../src/panocalc.js';
+import {STEPS,angleTo,horizonBands,placeLabels,topFar,visiblePeaks} from '../src/panocalc.js';
 
 const O={lon:11,lat:46.5,h:2000};
 const kx=111320*Math.cos(46.5*Math.PI/180),ky=110540;
@@ -51,5 +51,24 @@ describe('placeLabels',()=>{
   it('skips labels too close to an already placed one',()=>{
     const r=placeLabels([{az:10},{az:10.5},{az:20}],a=>a*10,16);
     expect(r.map(l=>l.az)).toEqual([10,20]);
+  });
+});
+
+describe('topFar',()=>{
+  it('lists the farthest visible peaks first and each name once',()=>{
+    const list=[{name:'A'},{name:'B'},{name:'B'},{name:'C'}];
+    const vis=[{i:0,d:50e3,az:10},{i:1,d:120e3,az:40},{i:2,d:118e3,az:41},{i:3,d:90e3,az:200}];
+    expect(topFar(vis,list,2).map(q=>[q.name,q.d])).toEqual([['B',120e3],['C',90e3]]);
+    expect(topFar([],list)).toEqual([]);
+  });
+});
+
+describe('visiblePeaks skip',()=>{
+  it('ignores the target’s own flank right in front of it when asked to',()=>{
+    /* Ziel 40 km nördlich, 2100 m; direkt davor (39,25–39,99 km) eine Flanke mit 2099 m – blockiert ohne skip */
+    const t=at(0,40000),ele=(lon,lat)=>{const n=(lat-O.lat)*ky;return n>39250&&n<39990?2099:0};
+    const tg=[{id:'t',...t,ele:2100}];
+    expect(visiblePeaks(O,tg,ele,{maxD:50e3,tol:0}).length).toBe(0);
+    expect(visiblePeaks(O,tg,ele,{maxD:50e3,tol:0,skip:0.02}).length).toBe(1);
   });
 });

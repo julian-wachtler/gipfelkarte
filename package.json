@@ -12,7 +12,8 @@
     "test": "vitest run",
     "webcams": "python3 scripts/build_webcams.py",
     "places": "cd scripts && python3 build_places.py",
-    "quiz": "cd scripts && python3 build_quiz.py"
+    "quiz": "cd scripts && python3 build_quiz.py",
+    "far": "cd scripts && python3 build_far.py"
   },
   "dependencies": {
     "maplibre-gl": "5.24.1"

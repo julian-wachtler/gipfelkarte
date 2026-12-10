@@ -1,7 +1,7 @@
 name: Daten aktualisieren
 
-# Holt jeden Montag Gipfel, Hütten, Schwierigkeit (peaks.json), Täler und Orte (places.json) sowie
-# Seen, Pässe und Jöcher fürs Quiz (quiz.json)
+# Holt jeden Montag Gipfel, Hütten, Schwierigkeit (peaks.json), Täler und Orte (places.json),
+# Seen, Pässe und Jöcher fürs Quiz (quiz.json) sowie hohe Alpengipfel für die Fernsicht (far.json)
 # neu aus OpenStreetMap und committet sie, wenn sich etwas geändert hat. Danach baut "Deploy" die Seite.
 on:
   schedule:
@@ -30,9 +30,11 @@ jobs:
         working-directory: scripts
       - run: python3 build_quiz.py
         working-directory: scripts
+      - run: python3 build_far.py
+        working-directory: scripts
       - name: Commit, falls neu
         run: |
-          git add public/data/peaks.json public/data/places.json public/data/quiz.json
+          git add public/data/peaks.json public/data/places.json public/data/quiz.json public/data/far.json
           if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

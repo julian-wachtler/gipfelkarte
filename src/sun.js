@@ -25,3 +25,29 @@ export function sunTimes(date,lat,lon,ele=0){
 /* HH:MM in Südtiroler Zeit (Europe/Rome), unabhängig von der Zeitzone des Geräts */
 export const hhmm=d=>d?d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}):'–';
 export const dayLength=t=>t.rise&&t.set?(t.set-t.rise)/36e5:null;
+
+/* Sonnenstand (wie SunCalc): az = Richtung in Grad ab Nord im Uhrzeigersinn, alt = Höhe über dem
+   Horizont in Grad, mit Lichtbrechung (Bennett) – knapp unter dem Horizont ist die Sonne schon zu sehen. */
+export function sunPos(date,lat,lon){
+  const d=toDays(date),M=anomaly(d),L=eclLon(M),dc=decl(L),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L));
+  const phi=rad*lat,H=rad*(280.16+360.9856235*d)+rad*lon-ra;
+  const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dc)*Math.cos(phi));
+  let alt=Math.asin(Math.sin(phi)*Math.sin(dc)+Math.cos(phi)*Math.cos(dc)*Math.cos(H))/rad;
+  if(alt>-2)alt+=1.02/Math.tan(rad*(alt+10.3/(alt+5.11)))/60;
+  return{az:(az/rad+180+360)%360,alt};
+}
+
+/* Minuten seit Mitternacht an einem Tag (JJJJ-MM-TT) in Südtiroler Zeit → Date, auch mit Sommerzeit */
+const romeFmt=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Rome',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+const romeOffset=ms=>{const p=Object.fromEntries(romeFmt.formatToParts(new Date(ms)).map(x=>[x.type,+x.value]));
+  return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Math.floor(ms/6e4)*6e4)/6e4};
+export function romeDate(iso,min){
+  const[y,m,d]=iso.split('-').map(Number),guess=Date.UTC(y,m-1,d,0,min);
+  let ms=guess-romeOffset(guess)*6e4;const o2=romeOffset(ms);if(guess-o2*6e4!==ms)ms=guess-o2*6e4;
+  return new Date(ms);
+}
+/* heutiger Tag und Minute in Südtiroler Zeit */
+export function romeNow(now=new Date()){
+  const p=Object.fromEntries(romeFmt.formatToParts(now).map(x=>[x.type,+x.value]));
+  return{iso:`${p.year}-${String(p.month).padStart(2,'0')}-${String(p.day).padStart(2,'0')}`,min:p.hour*60+p.minute};
+}

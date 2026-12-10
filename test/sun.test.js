@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {dayLength,hhmm,horizon,sunTimes} from '../src/sun.js';
+import {dayLength,hhmm,horizon,romeDate,romeNow,sunPos,sunTimes} from '../src/sun.js';
 
 const min=(a,b)=>Math.abs(a-b)/6e4;
 
@@ -26,4 +26,31 @@ describe('sunTimes',()=>{
 describe('helpers',()=>{
   it('horizon dip grows with height',()=>{expect(horizon(0)).toBeCloseTo(-0.833,3);expect(horizon(3000)).toBeLessThan(-2.6)});
   it('formats in Italian local time',()=>{expect(hhmm(new Date('2026-12-12T06:50:00Z'))).toBe('07:50');expect(hhmm(null)).toBe('–')});
+});
+
+describe('sunPos',()=>{
+  it('stands due south and ~67° high at solar noon in Bozen on 21 June',()=>{
+    const s=sunTimes(new Date(2025,5,21),46.4983,11.3548,0),p=sunPos(s.noon,46.4983,11.3548);
+    expect(p.az).toBeGreaterThan(178);expect(p.az).toBeLessThan(182);
+    expect(p.alt).toBeGreaterThan(66.5);expect(p.alt).toBeLessThan(67.5);
+  });
+  it('is near the horizon in the east-southeast at sunrise in December',()=>{
+    const s=sunTimes(new Date(2026,11,12),46.73,11.28,0),p=sunPos(s.rise,46.73,11.28);
+    expect(Math.abs(p.alt)).toBeLessThan(0.6);
+    expect(p.az).toBeGreaterThan(120);expect(p.az).toBeLessThan(130);
+  });
+});
+
+describe('romeDate',()=>{
+  it('uses CET in winter and CEST in summer',()=>{
+    expect(romeDate('2026-12-12',9*60+30).toISOString()).toBe('2026-12-12T08:30:00.000Z');
+    expect(romeDate('2026-07-01',9*60+30).toISOString()).toBe('2026-07-01T07:30:00.000Z');
+  });
+  it('handles the day the clocks change',()=>{
+    expect(romeDate('2026-03-29',12*60).toISOString()).toBe('2026-03-29T10:00:00.000Z');
+    expect(romeDate('2026-10-25',12*60).toISOString()).toBe('2026-10-25T11:00:00.000Z');
+  });
+  it('round-trips with romeNow',()=>{
+    const d=romeDate('2026-08-15',17*60+5);expect(romeNow(d)).toEqual({iso:'2026-08-15',min:17*60+5});
+  });
 });

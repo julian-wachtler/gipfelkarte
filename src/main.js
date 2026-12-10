@@ -18,6 +18,8 @@ import {init as initQuiz} from './quiz.js';
 import {init as initAvh} from './avalmap.js';
 import {init as initDraw} from './draw.js';
 import {init as initWorld} from './world.js';
+import {init as initSun} from './sunshade.js';
+import {init as initFar} from './farview.js';
 import {status} from './state.js';
 import {t,translateDom} from './i18n.js';
 
@@ -32,6 +34,8 @@ initQuiz();
 initAvh();
 initDraw();
 initWorld();
+initSun();
+initFar();
 initControls();
 
 /* Offline: Service Worker nur im fertigen Build (im Dev-Server würde er alte Module ausliefern) */

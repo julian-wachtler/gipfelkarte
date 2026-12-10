@@ -1,5 +1,6 @@
 import maplibregl from 'maplibre-gl';
-import {AV,BZB,DEM_URL} from './config.js';
+import {AV,BZB} from './config.js';
+import {fetchDem} from './demfetch.js';
 import {inPoly} from './geo.js';
 import {S,status,ui} from './state.js';
 import {map} from './map.js';
@@ -19,21 +20,11 @@ const latOf=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return Math.atan(Math.sinh(
 let emptyP=null;
 const empty=()=>emptyP??=(()=>{const c=new OffscreenCanvas(1,1);c.getContext('2d');return c.convertToBlob({type:'image/png'}).then(b=>b.arrayBuffer())})();
 
-async function dem(z,x,y,signal){
-  const r=await fetch(DEM_URL.replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal});
-  if(!r.ok)throw new Error(`DEM ${r.status}`);
-  const img=await createImageBitmap(await r.blob()),c=new OffscreenCanvas(256,256),cx=c.getContext('2d',{willReadFrequently:true});
-  cx.drawImage(img,0,0);img.close?.();
-  const d=cx.getImageData(0,0,256,256).data,h=new Float32Array(65536);
-  for(let i=0;i<65536;i++)h[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;
-  return h;
-}
-
 async function tile(z,x,y,signal){
   const W=lonOf(x,z),E=lonOf(x+1,z),N=latOf(y,z),So=latOf(y+1,z);
   const regs=S.avalRegs.filter(r=>r.problems.length&&r.bb[0]<=E&&r.bb[2]>=W&&r.bb[1]<=N&&r.bb[3]>=So);
   if(!regs.length)return empty();
-  const h=await dem(z,x,y,signal);
+  const h=await fetchDem(z,x,y,signal);
   const px=40075016.686*Math.cos((N+So)/2*Math.PI/180)/(256*2**z);     // Meter pro Pixel
   /* Region je 8×8-Pixel-Block (Regionen sind viel größer als ein Block) */
   const nb=256/BLOCK,reg=new Int16Array(nb*nb);

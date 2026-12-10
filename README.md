@@ -1,6 +1,6 @@
 # Gipfelkarte Südtirol
 
-Interaktive 3D-Karte aller Gipfel Südtirols: Filter nach Höhe, Tal, Schwierigkeit, Lawinengefahr und Schnee, Aufstiege mit Gehzeit, Gipfelwetter, Gipfelbuch und ein Kamera-Gipfelsucher.
+Interaktive 3D-Karte aller Gipfel Südtirols: Filter nach Höhe, Tal, Schwierigkeit, Lawinengefahr und Schnee, Aufstiege mit Gehzeit, Gipfelwetter, Gipfelbuch, Sonne & Schatten im Zeitraffer, weiteste Fernsicht vom Gipfel und ein Kamera-Gipfelsucher.
 
 **Live:** https://julian-wachtler.github.io/gipfelkarte/
 
@@ -32,10 +32,11 @@ Die GitHub Action **Daten aktualisieren** läuft jeden Montag und committet neue
 | Webcams | foto-webcam.eu → `public/data/webcams.json` (`npm run webcams`) | bei Bedarf |
 | Täler & Orte (Panorama) | OpenStreetMap → `public/data/places.json` (`npm run places`) | wöchentlich vorab |
 | Seen, Pässe & Jöcher (Quiz) | OpenStreetMap → `public/data/quiz.json` (`npm run quiz`) | wöchentlich vorab |
+| Alpengipfel ab 2.800 m (Fernsicht) | OpenStreetMap → `public/data/far.json` (`npm run far`) | wöchentlich vorab |
 | Klimawerte für Tourentage | Open-Meteo-Archiv | live |
 | Schnee, Gipfelwetter | Open-Meteo | live |
 | 3D-Gelände | Mapterhorn | live |
-| Höhen für Berechnungen | AWS Terrain Tiles (Terrarium) | live |
+| Höhen für Berechnungen (Sichtlinien, Schatten, Fernsicht) | AWS Terrain Tiles (Terrarium) | live |
 | Orthofoto 2023, Relief 0,5 m | Land Südtirol, CC0 | live |
 | Kartenstil | OpenFreeMap | live |
 
@@ -52,6 +53,9 @@ src/card.js           Gipfel-Details und Wetter
 src/routes.js         Aufstiege: Routing auf dem OSM-Wegenetz, Gehzeit nach DIN 33466
 src/ar.js             Kamera-Gipfelsucher mit Horizont und Sichtbarkeitstest
 src/dem.js            Geländemodell-Kacheln (Höhenabfragen)
+src/sunshade.js       Sonne & Schatten: Zeitregler, Schattenebene, Sonnenzeiten am Punkt
+src/farview.js        Weiteste Fernsicht vom Gipfel
+src/terrainworker.js  Web Worker: Schattenkacheln, Sonnenzeiten, Fernsicht aus dem Geländemodell
 src/geo.js            Punkt-in-Polygon, Gemeinde- und Talzuordnung
 src/mobile.js         Bottom-Sheets, Snap-Punkte, Aktionsknöpfe
 src/controls.js       Filter- und Knopf-Verdrahtung

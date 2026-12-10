@@ -42,3 +42,9 @@ body.panohere .panoh .here{display:grid;place-items:center}
 .panolbl .pl b{font-size:14px}.panolbl .pl small{font-size:11px;opacity:.9}
 .panolbl .val{color:#d9ecff;font-style:italic;text-transform:uppercase;letter-spacing:.12em;font-size:13px}
 .panolbl .plc{color:#fff5d6}
+/* Weiteste Fernsicht */
+.far h3{margin:14px 0 6px;font:700 20px/1.1 "Barlow Condensed"}
+.farbig{margin:0 0 8px;font:700 22px/1.15 "Barlow Condensed"}
+.farl{display:flex;flex-direction:column;gap:4px}
+.farr{display:flex;align-items:baseline;gap:6px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-size:15px;text-align:left}
+.farr span{color:var(--mut);font-size:13px}.farr .farv{margin-left:auto;white-space:nowrap;color:var(--ink);font-weight:600}

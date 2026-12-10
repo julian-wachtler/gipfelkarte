@@ -46,6 +46,7 @@ export function closeCard(){
   S.RT=null;setRoutesGeo();
   map.getLayer('peak-sel')&&map.setFilter('peak-sel',['==',['get','id'],'']);
   $('#panel').classList.remove('under');setSnap(S.snap);refresh();
+  dispatchEvent(new Event('gk:cardclose'));
 }
 export function openFilters(){$('#fsheet').classList.add('show');$('#scrim').classList.add('show')}
 export function closeFilters(){$('#fsheet').classList.remove('show');$('#scrim').classList.remove('show')}
