@@ -28,6 +28,7 @@ async function store(mode,fn){
 
 export const getPhoto=id=>store('readonly',s=>s.get(id)).then(b=>b||null).catch(()=>null);
 export const delPhoto=id=>store('readwrite',s=>s.delete(id));
+export const savePhoto=(id,blob)=>store('readwrite',s=>s.put(blob,id));   // schon verkleinert, z. B. aus einer importierten Gipfelbuch-Datei
 export const photoIds=()=>store('readonly',s=>s.getAllKeys()).then(k=>new Set(k)).catch(()=>new Set());
 
 /* Bild verkleinern (Ausrichtung aus EXIF wird beim Dekodieren angewendet) und speichern */

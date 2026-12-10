@@ -11,6 +11,8 @@ import {setAvh} from './avalmap.js';
 import {openPanoHere} from './panorama.js';
 import {activeFilters,fitPad,layout} from './mobile.js';
 import {lang,setLang,t} from './i18n.js';
+import {getPhoto,photoIds,savePhoto} from './photos.js';
+import {blobToDataUrl,dataUrlToBlob,packBook,unpackBook} from './bookio.js';
 
 /* ---------- Bedienung ---------- */
 export function syncUi(){
@@ -50,9 +52,23 @@ $('#q').onkeydown=e=>{if(e.key==='Enter'){const v=visible();if(v[0])select(v[0].
 $('#list').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)select(b.dataset.id,true)};
 $('#tRnd').onclick=()=>{const v=visible().filter(p=>p.name);if(v.length)select(v[Math.floor(Math.random()*v.length)].id,true)};
 $('#reload').onclick=()=>loadAll(true);
-$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(climbed,null,2)],{type:'application/json'}));a.download='gipfelbuch.json';a.click()};
+/* Gipfelbuch-Datei mit Fotos: zum Sichern oder um das Buch auf ein anderes Gerät zu bringen */
+$('#exp').onclick=async()=>{
+  const photos={};
+  for(const id of await photoIds()){if(!climbed[id])continue;const b=await getPhoto(id);if(b)photos[id]=await blobToDataUrl(b)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(packBook(climbed,photos),null,1)],{type:'application/json'}));a.download='gipfelbuch.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
 $('#impB').onclick=()=>$('#imp').click();
-$('#imp').onchange=async e=>{try{Object.assign(climbed,JSON.parse(await e.target.files[0].text()));saveClimbed();refresh()}catch{status(t('Datei konnte nicht gelesen werden.'))}};
+$('#imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let book;try{book=unpackBook(JSON.parse(await f.text()))}catch{status(t('Datei konnte nicht gelesen werden.'));return}
+  Object.assign(climbed,book.climbed);saveClimbed();
+  let n=0;for(const[id,u]of Object.entries(book.photos)){try{await savePhoto(id,dataUrlToBlob(u));n++}catch{}}
+  refresh();
+  const k=Object.keys(book.climbed).length;
+  status(n?t('{n} Einträge und {m} Fotos importiert.',{n:k,m:n}):t('{n} Einträge importiert.',{n:k}));
+};
 syncUi();layout();
 loadAll(false);
 }

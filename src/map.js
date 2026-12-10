@@ -38,6 +38,7 @@ export const pname=p=>(lang==='it'&&p.it)||p.name||t('Gipfel ohne Namen');
 /* zweiter Name unter dem Titel (der jeweils andere) */
 export const altName=p=>lang==='it'?(p.it&&p.name&&p.name!==p.it?p.name:''):(p.it||'');
 export function visible(){
+  if(S.life)return S.peaks.filter(p=>climbed[p.id]);   // „Meine Gipfel auf dem Globus“: alle bestiegenen, ohne Filter
   const q=$('#q').value.trim().toLowerCase(),ds=new Set(ui.diff);
   return S.peaks.filter(p=>(p.name||ui.unnamed)&&p.ele>=ui.hMin&&p.ele<=ui.hMax
     &&(ui.tal<0||p.t===ui.tal)&&(!ui.only||climbed[p.id])

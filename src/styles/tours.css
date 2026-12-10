@@ -181,3 +181,14 @@ body.drawing[data-view=map] .panel,body.drawing[data-view=map] .card{display:non
  .drawbar .qbtns{flex-wrap:nowrap}.drawbar .qbtns button{flex:1;padding:0 8px;font-size:14px;white-space:nowrap}.drawbar .qbtns button.pri{flex:1.5}
 }
 .drawbar #dClear[data-sure]{border-color:var(--red);color:var(--red)}
+/* Meine Gipfel auf dem Globus */
+.blife{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:12px 0 4px;border-radius:10px;border:1px solid var(--forest);background:var(--field);color:var(--forest);font-weight:600;font-size:15px}
+.lifebar{display:none;position:fixed;z-index:4;align-items:center;gap:8px;background:var(--panel);backdrop-filter:blur(12px);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+body.life[data-view=map] .lifebar{display:flex}
+.lifebar div{flex:1;min-width:0}
+.lifebar b{display:block;font:700 22px/1.1 "Barlow Condensed"}
+.lifebar small{color:var(--mut);font-size:14px}
+.lifebar button{width:44px;height:44px;border:0;border-radius:10px;background:var(--field);color:var(--ink);font-size:22px}
+@media(min-width:701px){.lifebar{top:76px;left:402px;width:300px;border-radius:14px;padding:10px 12px 10px 16px}}
+@media(max-width:700px){.lifebar{top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px 16px;border-radius:0 0 18px 18px}
+ body.life[data-view=map] .mtop{display:none}}

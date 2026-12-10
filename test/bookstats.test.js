@@ -22,4 +22,15 @@ describe('bookStats',()=>{
     const e=bookStats([],peaks,tals);
     expect(e).toMatchObject({n:0,highest:0,thisYear:0,up:0,years:[]});
   });
+  it('adds up summit heights and groups years into decades',()=>{
+    expect(s.sumEle).toBe(3905+2781+2581+1200);
+    expect(s.decades).toEqual([{d:2020,n:3}]);
+    const o=bookStats([{id:'a',ele:3905,date:'1968-08-01'},{id:'b',ele:2781,date:'1961-07-02'},{id:'c',ele:2581,date:'1975-01-03'}],peaks,tals);
+    expect(o.decades).toEqual([{d:1970,n:1},{d:1960,n:2}]);
+  });
+  it('counts peaks per country, South Tyrol together',()=>{
+    const o=bookStats([{id:'a',ele:3905,known:true},{id:'b',ele:2781,known:true},{id:'p',ele:6768,world:true,land:'Peru'},
+      {id:'g',ele:3798,world:true,land:'Österreich'},{id:'k',ele:3770,world:true,land:' Österreich '},{id:'z',ele:900,world:true,land:''},{id:'old',ele:1000}],peaks,tals);
+    expect(o.lands).toEqual([{name:'Österreich',n:2},{name:'Südtirol',n:2},{name:'Peru',n:1}]);
+  });
 });
