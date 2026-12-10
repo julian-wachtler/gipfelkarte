@@ -1,4 +1,5 @@
 import GEO from './data/geo.json';
+import {isWorld,showWorld} from './world.js';
 import {$,esc,fmt,store} from './util.js';
 import {AV,DIFF} from './config.js';
 import {S,climbed,saveClimbed,saveTours,status,tourFor,tours} from './state.js';
@@ -166,7 +167,7 @@ export function init(){
   nav.addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const L=[...nav.querySelectorAll('[role=tab]')],i=L.findIndex(b=>b.dataset.view===S.view);
     const n=L[(i+(e.key==='ArrowRight'?1:L.length-1))%L.length];setView(n.dataset.view);n.focus()});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)setView(b.dataset.go)});
-  $('#bookBody').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b&&!b.disabled)select(b.dataset.id,true)});
+  $('#bookBody').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||b.disabled)return;if(isWorld(b.dataset.id))showWorld(b.dataset.id,true);else select(b.dataset.id,true)});
   setView('map');
   const T=$('#tours');
   T.addEventListener('toggle',e=>{const d=e.target;if(!d.classList?.contains('tour'))return;const id=d.dataset.id;

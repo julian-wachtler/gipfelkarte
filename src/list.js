@@ -4,11 +4,12 @@ import {DIFF} from './config.js';
 import {S,climbed,ui} from './state.js';
 import {map,peakGeo,pname,visible} from './map.js';
 import {renderViews} from './tours.js';
+import {updateWorld} from './world.js';
 import {t} from './i18n.js';
 
 export function refresh(){
   const v=visible();
-  map.getSource('peaks')?.setData(peakGeo(v));
+  map.getSource('peaks')?.setData(peakGeo(v));updateWorld();
   $('#sAll').textContent=fmt(v.length);
   $('#mCount').textContent=t('{n} Gipfel',{n:fmt(v.length)});$('#fsGo').textContent=t('{n} Gipfel anzeigen',{n:fmt(v.length)});
   const cl=S.peaks.filter(p=>climbed[p.id]);

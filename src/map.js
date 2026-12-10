@@ -10,7 +10,7 @@ import {lang,t} from './i18n.js';
 /* ---------- Karte ---------- */
 export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STYLES.topo,bounds:[[BZB[0],BZB[1]],[BZB[2],BZB[3]]],
   fitBoundsOptions:{padding:innerWidth>700?{left:400,top:30,right:30,bottom:30}:{top:80,bottom:140,left:10,right:10}},
-  pitch:ui.d3?45:0,maxPitch:78,minZoom:7,maxBounds:[[8.6,45.3],[14.3,48.0]],attributionControl:false,
+  pitch:ui.d3?45:0,maxPitch:78,minZoom:1,attributionControl:false,
   pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:150,maxTileCacheZoomLevels:6,renderWorldCopies:false});
 /* flüssigeres Ziehen & Zoomen: weiches Ausgleiten, sanfteres Mausrad */
 export const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:13}});

@@ -10,7 +10,7 @@ import {getPhoto,photoIds,photoUrl} from './photos.js';
 const deDate=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString(LOC):t('ohne Datum')};
 export function bookEntries(){
   return Object.entries(climbed).map(([id,c])=>{const p=S.peaks.find(x=>x.id===id);
-    return{id,name:p?pname(p):c.name||t('Gipfel'),ele:p?.ele||c.ele||0,date:c.date||'',note:c.note||'',up:c.up||0,known:!!p}})
+    return{id,name:p?pname(p):c.name||t('Gipfel'),ele:p?.ele||c.ele||0,date:c.date||'',note:c.note||'',up:c.up||0,known:!!p,world:!p&&c.lat!=null,land:c.land||''}})
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ele-a.ele);
 }
 const bar=(done,total)=>`<span class="bar" role="img" aria-label="${esc(t('{a} von {b}',{a:done,b:total}))}"><i style="width:${total?Math.max(done?3:0,Math.round(done/total*100)):0}%"></i></span>`;
@@ -32,8 +32,8 @@ export function renderBook(){
   $('#bookSub').textContent=E.length?t('{n} bestiegen · höchster {m} m',{n:E.length,m:fmt(Math.max(...E.map(e=>e.ele)))}):t('noch leer');
   const open=document.querySelector('#bookBody .bmore')?.open;
   $('#bookBody').innerHTML=!E.length?`<div class="tempty"><b>${t('Dein Gipfelbuch ist leer')}</b><p>${t('Öffne auf der Karte einen Gipfel und tippe auf <b>„Als bestiegen markieren“</b>. Datum und Notiz kannst du danach eintragen.')}</p><button class="tomap" data-go="map" type="button">${t('Zur Karte')}</button></div>`
-    :statsHtml(E)+`<h3 class="th">${t('Alle Einträge')}</h3><ul class="list blist">${E.map(e=>`<li><button data-id="${esc(e.id)}"${e.known?'':' disabled'}><span class="d c" data-ph="${esc(e.id)}"></span>
-      <span class="n"><span>${esc(e.name)}</span><small>${esc(deDate(e.date))}${e.note?' · '+esc(e.note):''}</small></span><span class="e">${fmt(e.ele)} m</span></button></li>`).join('')}</ul>`;
+    :statsHtml(E)+`<h3 class="th">${t('Alle Einträge')}</h3><ul class="list blist">${E.map(e=>`<li><button data-id="${esc(e.id)}"${e.known||e.world?'':' disabled'}><span class="d c" data-ph="${esc(e.id)}"></span>
+      <span class="n"><span>${esc(e.name)}</span><small>${esc(deDate(e.date))}${e.land?' · '+esc(t(e.land)):''}${e.note?' · '+esc(e.note):''}</small></span><span class="e">${fmt(e.ele)} m</span></button></li>`).join('')}</ul>`;
   if(open)$('#bookBody .bmore').open=true;
   thumbs();
 }

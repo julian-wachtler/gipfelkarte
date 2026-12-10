@@ -17,6 +17,7 @@ import {init as initPano} from './panorama.js';
 import {init as initQuiz} from './quiz.js';
 import {init as initAvh} from './avalmap.js';
 import {init as initDraw} from './draw.js';
+import {init as initWorld} from './world.js';
 import {status} from './state.js';
 import {t,translateDom} from './i18n.js';
 
@@ -30,6 +31,7 @@ initPano();
 initQuiz();
 initAvh();
 initDraw();
+initWorld();
 initControls();
 
 /* Offline: Service Worker nur im fertigen Build (im Dev-Server würde er alte Module ausliefern) */
