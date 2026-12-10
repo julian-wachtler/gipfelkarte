@@ -1,7 +1,7 @@
 import maplibregl from 'maplibre-gl';
 import {esc,fmt} from './util.js';
 import {S,climbed,ui} from './state.js';
-import {map} from './map.js';
+import {DOT_R13,DOT_R8,LABEL_SIZE,map} from './map.js';
 import {getPhoto,photoUrl} from './photos.js';
 import {LOC,t} from './i18n.js';
 
@@ -10,7 +10,7 @@ import {LOC,t} from './i18n.js';
    Sie haben keinen OSM-Gipfel in den Südtirol-Daten und werden als eigene Ebene gezeichnet. */
 export const isWorld=id=>{const c=climbed[id];return!!c&&c.lat!=null&&c.lon!=null&&!S.peaks.some(p=>p.id===id)};
 export const worldGeo=()=>({type:'FeatureCollection',features:Object.entries(climbed).filter(([id])=>isWorld(id)).map(([id,c])=>({type:'Feature',
-  geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{id,name:c.name||'',lbl:c.ele?`${fmt(c.ele)} m`:''}}))});
+  geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{id,name:c.name||'',ele:c.ele||0,lbl:c.ele?`${fmt(c.ele)} m`:''}}))});
 export const updateWorld=()=>map.getSource('wpeaks')?.setData(worldGeo());
 
 const deDate=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString(LOC):''};
@@ -33,10 +33,10 @@ export function init(){
   document.head.appendChild(st);
   map.on('style.load',()=>{
     map.addSource('wpeaks',{type:'geojson',data:worldGeo()});
-    map.addLayer({id:'wpeak-dot',type:'circle',source:'wpeaks',paint:{'circle-radius':['interpolate',['linear'],['zoom'],2,4,10,8],
+    map.addLayer({id:'wpeak-dot',type:'circle',source:'wpeaks',paint:{'circle-radius':['interpolate',['linear'],['zoom'],2,4,6,4.5,8,DOT_R8,13,DOT_R13],   // auf dem Globus gut sichtbar, ab Südtirol-Zoom wie die Südtiroler Gipfel
       'circle-color':'#d42a20','circle-stroke-color':'#fff','circle-stroke-width':1.6}});
     map.addLayer({id:'wpeak-label',type:'symbol',source:'wpeaks',layout:{'text-field':['format',['get','name'],{},'\n',{},['get','lbl'],{'font-scale':0.8}],
-      'text-font':['Noto Sans Bold'],'text-size':12,'text-offset':[0,0.9],'text-anchor':'top','text-max-width':9},
+      'text-font':['Noto Sans Bold'],'text-size':LABEL_SIZE,'text-offset':[0,0.9],'text-anchor':'top','text-max-width':9},
       paint:{'text-color':ui.sat?'#fff':'#1d2a24','text-halo-color':ui.sat?'rgba(0,0,0,.75)':'rgba(255,255,255,.92)','text-halo-width':1.6}});
   });
   map.on('click','wpeak-dot',e=>{if(!S.drawing)showWorld(e.features[0].properties.id,false)});

@@ -13,6 +13,9 @@ export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STY
   fitBoundsOptions:{padding:homePad()},
   pitch:ui.d3?45:0,maxPitch:78,minZoom:1,attributionControl:false,
   pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:150,maxTileCacheZoomLevels:6,renderWorldCopies:false});
+/* Gipfelpunkte: Größe nach Höhe, bei Zoom 8 und 13 (auch für Gipfel außerhalb Südtirols in world.js) */
+export const DOT_R8=['interpolate',['linear'],['get','ele'],500,1.5,3900,6],DOT_R13=['interpolate',['linear'],['get','ele'],500,4.5,3900,9];
+export const LABEL_SIZE=['interpolate',['linear'],['zoom'],8,10.5,13,13.5];
 /* zurück zur Startansicht über ganz Südtirol */
 export const goHome=()=>map.fitBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad(),pitch:ui.d3?45:0,bearing:0,duration:1600});
 /* Südtirol nicht mehr im Bild: Mitte außerhalb oder deutlich weiter herausgezoomt als die Startansicht */
@@ -134,11 +137,11 @@ map.on('style.load',()=>{
     paint:{'text-color':'#5b3a19','text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.4}});
   map.addLayer({id:'peak-sel',type:'circle',source:'peaks',filter:['==',['get','id'],S.sel?S.sel.id:''],paint:{'circle-radius':16,'circle-color':'rgba(212,42,32,.15)','circle-stroke-color':'#d42a20','circle-stroke-width':2.5}});
   map.addLayer({id:'peak-dot',type:'circle',source:'peaks',paint:{
-    'circle-radius':['interpolate',['linear'],['zoom'],8,['interpolate',['linear'],['get','ele'],500,1.5,3900,6],13,['interpolate',['linear'],['get','ele'],500,4.5,3900,9]],
+    'circle-radius':['interpolate',['linear'],['zoom'],8,DOT_R8,13,DOT_R13],
     'circle-color':'#fff','circle-stroke-color':'#1d2a24','circle-stroke-width':1.5}});
   map.addLayer({id:'peak-label',type:'symbol',source:'peaks',filter:['!=',['get','name'],''],layout:{
     'text-field':['format',['get','name'],{},'\n',{},['get','lbl'],{'font-scale':0.8}],
-    'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],8,10.5,13,13.5],'text-offset':[0,0.9],'text-anchor':'top','text-max-width':9,'symbol-sort-key':['-',0,['get','ele']]},
+    'text-font':['Noto Sans Bold'],'text-size':LABEL_SIZE,'text-offset':[0,0.9],'text-anchor':'top','text-max-width':9,'symbol-sort-key':['-',0,['get','ele']]},
     paint:{'text-color':ui.sat?'#ffffff':'#1d2a24','text-halo-color':ui.sat?'rgba(0,0,0,.75)':'rgba(255,255,255,.92)','text-halo-width':1.6}});
   paint();
 });
