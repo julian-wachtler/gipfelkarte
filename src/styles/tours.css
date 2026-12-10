@@ -77,6 +77,9 @@ body:not([data-view=map]) .arbtn{display:none}
 @media (prefers-color-scheme:dark){.planb,.plan .plh b{color:#8fb0ee}.planb,.plan{border-color:#6f93d8}.plan .plh button{background:#3f6fd0}}
 
 /* ---------- Gipfelbuch ---------- */
+.bsearch{margin:6px 18px 8px}
+.bsearch input{width:100%;height:44px;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
+.bnone{margin:4px 18px 10px}
 .blist button:disabled{opacity:.6;cursor:default}
 .bookio{padding:12px 18px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
 .bookio button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-weight:600;font-size:15px}
@@ -98,6 +101,7 @@ body:not([data-view=map]) .arbtn{display:none}
  .card.tall{max-height:calc(100% - var(--sat) - 80px - var(--nav))}
  .tour summary{padding:10px 16px;min-height:66px}
  .tbody{padding:6px 16px 18px}
+ .bsearch{margin:6px 16px 8px}.bnone{margin:4px 16px 10px}
  .th{margin:16px 16px 4px}
  .tact button{flex:1 1 auto}
  .tact .del{flex:0 0 auto}

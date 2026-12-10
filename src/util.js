@@ -5,3 +5,5 @@ export const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.p
 export const fmt=n=>Math.round(n).toLocaleString(LOC);
 export const num=s=>{const m=String(s||'').replace(',','.').match(/\d+(\.\d+)?/);return m?Math.round(parseFloat(m[0])):0};
 export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* für Suchen: klein, ohne Akzente/Umlaute-Punkte, ß→ss */
+export const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss');

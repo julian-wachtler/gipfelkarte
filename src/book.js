@@ -1,5 +1,5 @@
 import GEO from './data/geo.json';
-import {$,esc,fmt} from './util.js';
+import {$,esc,fmt,fold} from './util.js';
 import {S,climbed} from './state.js';
 import {bookStats} from './bookstats.js';
 import {pname} from './map.js';
@@ -10,7 +10,7 @@ import {getPhoto,photoIds,photoUrl} from './photos.js';
 const deDate=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString(LOC):t('ohne Datum')};
 export function bookEntries(){
   return Object.entries(climbed).map(([id,c])=>{const p=S.peaks.find(x=>x.id===id);
-    return{id,name:p?pname(p):c.name||t('Gipfel'),ele:p?.ele||c.ele||0,date:c.date||'',note:c.note||'',up:c.up||0,known:!!p,world:!p&&c.lat!=null,land:c.land||''}})
+    return{id,name:p?pname(p):c.name||t('Gipfel'),alt:p?[p.name,p.it].join(' '):'',ele:p?.ele||c.ele||0,date:c.date||'',note:c.note||'',up:c.up||0,known:!!p,world:!p&&c.lat!=null,land:c.land||''}})
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ele-a.ele);
 }
 const bar=(done,total)=>`<span class="bar" role="img" aria-label="${esc(t('{a} von {b}',{a:done,b:total}))}"><i style="width:${total?Math.max(done?3:0,Math.round(done/total*100)):0}%"></i></span>`;
@@ -32,10 +32,21 @@ export function renderBook(){
   $('#bookSub').textContent=E.length?t('{n} bestiegen · höchster {m} m',{n:E.length,m:fmt(Math.max(...E.map(e=>e.ele)))}):t('noch leer');
   const open=document.querySelector('#bookBody .bmore')?.open;
   $('#bookBody').innerHTML=!E.length?`<div class="tempty"><b>${t('Dein Gipfelbuch ist leer')}</b><p>${t('Öffne auf der Karte einen Gipfel und tippe auf <b>„Als bestiegen markieren“</b>. Datum und Notiz kannst du danach eintragen.')}</p><button class="tomap" data-go="map" type="button">${t('Zur Karte')}</button></div>`
-    :statsHtml(E)+`<h3 class="th">${t('Alle Einträge')}</h3><ul class="list blist">${E.map(e=>`<li><button data-id="${esc(e.id)}"${e.known||e.world?'':' disabled'}><span class="d c" data-ph="${esc(e.id)}"></span>
+    :statsHtml(E)+`<h3 class="th">${t('Alle Einträge')}</h3>
+      <div class="bsearch"><input type="search" id="bookQ" value="${esc(bq)}" placeholder="${esc(t('Im Gipfelbuch suchen'))}" aria-label="${esc(t('Im Gipfelbuch suchen'))}" autocomplete="off" enterkeyhint="search"></div>
+      <p class="tmut bnone" hidden>${t('Kein Eintrag gefunden.')}</p>
+      <ul class="list blist">${E.map(e=>`<li data-s="${esc(fold([e.name,e.alt,e.land,e.land&&t(e.land)].join(' ')))}"><button data-id="${esc(e.id)}"${e.known||e.world?'':' disabled'}><span class="d c" data-ph="${esc(e.id)}"></span>
       <span class="n"><span>${esc(e.name)}</span><small>${esc(deDate(e.date))}${e.land?' · '+esc(t(e.land)):''}${e.note?' · '+esc(e.note):''}</small></span><span class="e">${fmt(e.ele)} m</span></button></li>`).join('')}</ul>`;
   if(open)$('#bookBody .bmore').open=true;
+  const q=$('#bookQ');if(q){q.oninput=()=>{bq=q.value;filterBook()};filterBook()}
   thumbs();
+}
+/* Suche in den Einträgen: blendet nur Zeilen aus, Statistik bleibt */
+let bq='';
+function filterBook(){
+  const q=fold(bq).trim();let n=0;
+  for(const li of document.querySelectorAll('#bookBody .blist li')){const hit=!q||li.dataset.s.includes(q);li.hidden=!hit;n+=hit}
+  $('#bookBody .bnone').hidden=n>0;
 }
 /* Mini-Bild statt Punkt, wenn es ein Foto gibt */
 async function thumbs(){

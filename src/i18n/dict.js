@@ -28,6 +28,8 @@ export default {
 "Öffne auf der Karte einen Gipfel und tippe auf <b>„Als bestiegen markieren“</b>. Datum und Notiz kannst du danach eintragen.":["Apri una cima sulla mappa e tocca <b>«Segna come salita»</b>. Poi puoi aggiungere data e nota.", "Open a peak on the map and tap <b>“Mark as climbed”</b>. You can add date and note afterwards."],
 "Zur Karte":["Alla mappa", "To the map"],
 "Alle Einträge":["Tutte le voci", "All entries"],
+"Im Gipfelbuch suchen":["Cerca nel libro di vetta", "Search your summit log"],
+"Kein Eintrag gefunden.":["Nessuna voce trovata.", "No entry found."],
 "{h} h Tag":["{h} h di luce", "{h} h daylight"],
 "Schließen":["Chiudi", "Close"],
 "m ü. M.":["m s.l.m.", "m a.s.l."],
