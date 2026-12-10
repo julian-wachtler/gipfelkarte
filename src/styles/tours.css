@@ -10,7 +10,6 @@
 .pgh{padding:0 18px 10px}
 .pgh h2{margin:0;font:700 40px/1.05 "Barlow Condensed"}
 .pgh p{margin:2px 0 0;color:var(--mut);font-size:15px}
-body:not([data-view=map]) .arbtn{display:none}
 .tomap{margin-top:14px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--forest);color:var(--bg);font-weight:600;font-size:16px}
 @media(min-width:701px){
  .appnav{top:16px;left:calc((100% + 386px) / 2);transform:translateX(-50%);width:min(540px,calc(100% - 420px));height:48px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:4px;gap:4px}

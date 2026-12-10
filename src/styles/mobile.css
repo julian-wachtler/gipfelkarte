@@ -8,7 +8,6 @@
  .maplibregl-ctrl-top-right{display:none}
  .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:calc(var(--sheet) + 4px);transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
  .maplibregl-ctrl-scale{display:none}
- .arbtn{display:none}
 
  .mtop{display:flex;gap:8px;position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(var(--sat) + 10px) 12px 10px;pointer-events:none}
  .mtop>*{pointer-events:auto}

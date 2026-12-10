@@ -204,7 +204,6 @@ export default {
 "Satellitenbild":["Immagine satellitare", "Satellite image"],
 "Mein Standort":["La mia posizione", "My location"],
 "Kamera-Gipfelsucher":["Cerca-cime con fotocamera", "Camera peak finder"],
-"Kamera-Gipfelsucher öffnen":["Apri cerca-cime con fotocamera", "Open camera peak finder"],
 "Filter":["Filtri", "Filters"],
 "Zurücksetzen":["Reimposta", "Reset"],
 "Liste ein-/ausklappen":["Espandi/comprimi elenco", "Expand/collapse list"],
