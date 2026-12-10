@@ -4,6 +4,7 @@ import {select} from './card.js';
 import {demLoad,eleAt} from './dem.js';
 import {dec,t} from './i18n.js';
 import {map,pname} from './map.js';
+import {openPanoHere} from './panorama.js';
 
 /* ---------- Kamera-Gipfelsucher (AR) ---------- */
 export const ar={on:false,pos:null,h0:0,head:0,pitch:0,off:0,fov:0,hz:null,list:[],stream:null,sensor:false,hits:[],t:0};
@@ -51,15 +52,21 @@ export function stopAR(){
   removeEventListener('deviceorientationabsolute',onOri);removeEventListener('deviceorientation',onOri);
   if(ar.stream){ar.stream.getTracks().forEach(t=>t.stop());ar.stream=null}
 }
-export function onOri(e){
-  if(e.beta==null||e.alpha==null)return;
-  if(e.type==='deviceorientation'&&e.webkitCompassHeading==null&&ar.absSeen)return;
-  if(e.type==='deviceorientationabsolute')ar.absSeen=true;
+/* Blickrichtung der Handy-Rückkamera aus dem Lagesensor: h = Kompassrichtung (°), pt = Neigung über dem Horizont (°).
+   Android liefert absolute Werte über deviceorientationabsolute, iOS über webkitCompassHeading; null = nicht brauchbar. */
+const ori={absSeen:false};
+export function orientation(e){
+  if(e.beta==null||e.alpha==null)return null;
+  if(e.type==='deviceorientation'&&e.webkitCompassHeading==null&&ori.absSeen)return null;
+  if(e.type==='deviceorientationabsolute')ori.absSeen=true;
   const r=Math.PI/180,sa=Math.sin(e.alpha*r),ca=Math.cos(e.alpha*r),sb=Math.sin(e.beta*r),cb=Math.cos(e.beta*r),sg=Math.sin(e.gamma*r),cg=Math.cos(e.gamma*r);
   const x=-sg*ca-cg*sb*sa,y=-sg*sa+cg*sb*ca,zz=-cg*cb;
   let h=(Math.atan2(x,y)/r+360)%360;
   if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
-  const pt=Math.asin(Math.max(-1,Math.min(1,zz)))/r;
+  return{h,pt:Math.asin(Math.max(-1,Math.min(1,zz)))/r};
+}
+export function onOri(e){
+  const o=orientation(e);if(!o)return;const{h,pt}=o;
   if(!ar.sensor){ar.sensor=true;ar.head=h;ar.pitch=pt;return}
   const dh=((h-ar.head+540)%360)-180;ar.head=(ar.head+dh*0.2+360)%360;ar.pitch+=(pt-ar.pitch)*0.2;
 }
@@ -105,6 +112,7 @@ export function init(){
 $('#arX').onclick=stopAR;
 $('#arFov').oninput=e=>ar.fov=+e.target.value;
 $('#arRe').onclick=()=>{ar.off=0};
+$('#arPano').onclick=()=>{const pos=ar.pos;stopAR();openPanoHere(pos)};
 
 
 }

@@ -116,7 +116,6 @@ export default {
 "Standort nicht verfügbar.":["Posizione non disponibile.", "Location not available."],
 "Standort nicht verfügbar (braucht https und Freigabe).":["Posizione non disponibile (serve https e autorizzazione).", "Location not available (needs https and permission)."],
 "Panorama vom {name}":["Panorama dal {name}", "Panorama from {name}"],
-"{m} m · Gipfel bis {km} km":["{m} m · cime fino a {km} km", "{m} m · peaks up to {km} km"],
 "Lade Gelände …":["Carico terreno …", "Loading terrain …"],
 "Berechne Sichtlinien …":["Calcolo linee di vista …", "Calculating lines of sight …"],
 "Keine Gipfel aus der Datenbank sichtbar.":["Nessuna cima del database visibile.", "No peaks from the database visible."],
@@ -376,5 +375,10 @@ export default {
 "Ziel":["Arrivo", "Finish"],
 "Tippe den nächsten Punkt an.":["Tocca il punto successivo.", "Tap the next point."],
 "Tippe Punkte auf die Karte – die Route folgt Wegen und Straßen.":["Tocca dei punti sulla mappa – il percorso segue sentieri e strade.", "Tap points on the map – the route follows paths and roads."],
-"Sicher?":["Sicuro?", "Sure?"]
+"Sicher?":["Sicuro?", "Sure?"],
+"Panorama von der Kartenmitte":["Panorama dal centro della mappa", "Panorama from the map centre"],
+"Gipfel bis {km} km":["cime fino a {km} km", "peaks up to {km} km"],
+"Kompass":["Bussola", "Compass"],
+"3D-Panorama von hier":["Panorama 3D da qui", "3D panorama from here"],
+"Panorama von hier":["Panorama da qui", "Panorama from here"]
 };

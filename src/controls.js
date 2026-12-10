@@ -9,6 +9,7 @@ import {select} from './card.js';
 import {loadAll} from './data/load.js';
 import {startAR} from './ar.js';
 import {setAvh} from './avalmap.js';
+import {openPanoHere} from './panorama.js';
 import {activeFilters,fitPad,layout} from './mobile.js';
 import {lang,setLang,t} from './i18n.js';
 
@@ -40,6 +41,7 @@ $('#diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+
 $('#tOnly').onclick=()=>set('only',!ui.only);
 $('#tNo').onclick=()=>set('unnamed',!ui.unnamed);
 $('#tHuts').onclick=()=>set('huts',!ui.huts,()=>{for(const l of['hut-dot','hut-label'])map.getLayer(l)&&map.setLayoutProperty(l,'visibility',ui.huts?'visible':'none')});
+$('#tHere').onclick=()=>openPanoHere();
 $('#tAvh').onclick=()=>set('avh',!ui.avh,()=>setAvh(ui.avh));
 $('#t3d').onclick=()=>set('d3',!ui.d3,()=>applyTerrain(true));
 $('#tSat').onclick=()=>set('sat',!ui.sat,()=>map.setStyle(ui.sat?STYLES.sat:STYLES.topo,{diff:false}));

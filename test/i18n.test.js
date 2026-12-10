@@ -32,7 +32,7 @@ function usedKeys(){
   for(const el of [{lowerBound:'1'},{upperBound:'1'},{lowerBound:'1',upperBound:'2'},{lowerBound:'treeline'},{upperBound:'treeline'},undefined])keys.add(bandKey(el)[0]);
   for(const k of ['Wege','Gipfel','Diff','Lawinen','Schnee','Weg','Hm aus 1 Route','Hm aus {n} Routen'])keys.add(k);
   for(const k of ['Gemeinden','Täler','Gipfel über 3000 m','1. Versuch','2. Versuch','3. Versuch','aufgelöst','Wie heißt die markierte Gemeinde?',
-    'Wie heißt das markierte Tal?','Wie heißt der markierte Gipfel?','Seen','Pässe & Jöcher','Wie heißt der markierte See?','Wie heißt der markierte Pass bzw. das Joch?','Daten werden geladen …','Daten konnten nicht geladen werden.','Tippe den nächsten Punkt an.','Tippe Punkte auf die Karte – die Route folgt Wegen und Straßen.','noch 1 Versuch · 1 Tippfehler erlaubt','noch {n} Versuche · 1 Tippfehler erlaubt',
+    'Wie heißt das markierte Tal?','Wie heißt der markierte Gipfel?','Seen','Pässe & Jöcher','Wie heißt der markierte See?','Wie heißt der markierte Pass bzw. das Joch?','Daten werden geladen …','Daten konnten nicht geladen werden.','Tippe den nächsten Punkt an.','Panorama von hier','Panorama von der Kartenmitte','Tippe Punkte auf die Karte – die Route folgt Wegen und Straßen.','noch 1 Versuch · 1 Tippfehler erlaubt','noch {n} Versuche · 1 Tippfehler erlaubt',
     ...Object.keys({'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe einen Punkt an, um ihn hervorzuheben.':1,'Alle {n} Namen stehen auf der Karte – hineinzoomen zeigt mehr. Tippe ein Gebiet an, um es hervorzuheben.':1})])keys.add(k);
   return keys;
 }

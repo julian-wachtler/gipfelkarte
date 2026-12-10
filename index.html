@@ -86,6 +86,7 @@
       <button id="tNo" aria-pressed="false" data-t>Auch unbenannte</button>
       <button id="tHuts" aria-pressed="true" data-t>Hütten</button>
       <button id="tDraw" aria-pressed="false" data-t>Route zeichnen</button>
+      <button id="tHere" data-t>Panorama von hier</button>
       <button id="tAvh" aria-pressed="false" title="Hänge ab 30°, deren Richtung und Höhe laut Lawinenbericht kritisch sind" data-t data-ta="title">Lawinen-Gefahrenstellen</button>
       <button id="t3d" aria-pressed="true">3D</button>
       <button id="tSat" aria-pressed="true" data-t>Satellit</button>
@@ -135,13 +136,16 @@
 <div class="ar" id="ar" role="dialog" aria-label="Kamera-Gipfelsucher" data-ta="aria-label">
   <video id="arv" playsinline muted autoplay></video>
   <canvas id="arc"></canvas>
-  <div class="arh"><b id="arHd">–</b><span id="arPos"></span><button id="arRe" title="Kompass-Korrektur zurücksetzen" data-ta="title">Reset</button><button id="arX" aria-label="Schließen" data-ta="aria-label">×</button></div>
+  <div class="arh"><b id="arHd">–</b><span id="arPos"></span><button id="arRe" title="Kompass-Korrektur zurücksetzen" data-ta="title">Reset</button><button id="arPano" title="3D-Panorama von hier" aria-label="3D-Panorama von hier" data-ta="title,aria-label">3D</button><button id="arX" aria-label="Schließen" data-ta="aria-label">×</button></div>
   <div class="arf"><span data-t>Bildwinkel</span><input type="range" id="arFov" min="30" max="90" step="1" aria-label="Bildwinkel" data-ta="aria-label"><span data-t>Seitlich wischen = Kompass korrigieren</span></div>
   <div class="armsg" id="arMsg"></div>
 </div>
 <section class="card" id="card" aria-live="polite"></section>
 <div class="pano" id="pano" role="dialog" aria-modal="true" aria-labelledby="panoT" hidden>
-  <div class="panoh"><div><b id="panoT"></b><span id="panoS"></span></div><button id="panoX" type="button" aria-label="Panorama schließen" data-ta="aria-label">×</button></div>
+  <div class="panoh"><div><b id="panoT"></b><span id="panoS"></span></div>
+    <button id="panoCmp" class="here" type="button" aria-pressed="false" data-t>Kompass</button>
+    <button id="panoCam" class="here" type="button" aria-label="Kamera-Gipfelsucher" title="Kamera-Gipfelsucher" data-ta="aria-label,title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button id="panoX" type="button" aria-label="Panorama schließen" data-ta="aria-label">×</button></div>
   <div class="panomap" id="panoMap" role="img" aria-label="3D-Sicht vom Gipfel mit Gipfel-, Tal- und Ortsnamen" data-ta="aria-label"></div>
   <div class="panof"><span data-t>Ziehen zum Umsehen · zwei Finger oder Mausrad zoomen · Gipfel antippen für Details</span><span id="panoEx"></span></div>
   <div class="armsg" id="panoMsg"></div>
