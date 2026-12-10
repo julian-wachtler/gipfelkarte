@@ -199,6 +199,7 @@ export default {
 "Suche leeren":["Cancella ricerca", "Clear search"],
 "Filter öffnen":["Apri filtri", "Open filters"],
 "Nach Norden ausrichten":["Orienta a nord", "Face north"],
+"Zurück zu Südtirol":["Torna all'Alto Adige", "Back to South Tyrol"],
 "3D-Ansicht":["Vista 3D", "3D view"],
 "Satellitenbild":["Immagine satellitare", "Satellite image"],
 "Mein Standort":["La mia posizione", "My location"],

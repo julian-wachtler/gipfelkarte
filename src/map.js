@@ -8,10 +8,24 @@ import {select} from './card.js';
 import {lang,t} from './i18n.js';
 
 /* ---------- Karte ---------- */
+const homePad=()=>innerWidth>700?{left:400,top:30,right:30,bottom:30}:{top:80,bottom:140,left:10,right:10};
 export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STYLES.topo,bounds:[[BZB[0],BZB[1]],[BZB[2],BZB[3]]],
-  fitBoundsOptions:{padding:innerWidth>700?{left:400,top:30,right:30,bottom:30}:{top:80,bottom:140,left:10,right:10}},
+  fitBoundsOptions:{padding:homePad()},
   pitch:ui.d3?45:0,maxPitch:78,minZoom:1,attributionControl:false,
   pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:150,maxTileCacheZoomLevels:6,renderWorldCopies:false});
+/* zurück zur Startansicht über ganz Südtirol */
+export const goHome=()=>map.fitBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad(),pitch:ui.d3?45:0,bearing:0,duration:1600});
+/* Südtirol nicht mehr im Bild: Mitte außerhalb oder deutlich weiter herausgezoomt als die Startansicht */
+export const awayFromHome=()=>{const c=map.getCenter(),home=map.cameraForBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad()})?.zoom??7;
+  return map.getZoom()<home-1||c.lng<BZB[0]||c.lng>BZB[2]||c.lat<BZB[1]||c.lat>BZB[3]};
+class HomeControl{
+  onAdd(){
+    const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';
+    d.innerHTML=`<button type="button" class="home-ctrl" title="${esc(t('Zurück zu Südtirol'))}" aria-label="${esc(t('Zurück zu Südtirol'))}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>`;
+    d.firstChild.onclick=goHome;return d;
+  }
+  onRemove(){}
+}
 /* flüssigeres Ziehen & Zoomen: weiches Ausgleiten, sanfteres Mausrad */
 export const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:13}});
 /* Italienisch: italienischer Name, sonst der deutsche/OSM-Name */
@@ -78,6 +92,7 @@ map.once('load',()=>collapseAttrib(map));
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
 map.addControl(geo,'top-right');
+map.addControl(new HomeControl(),'top-right');
 
 map.on('style.load',()=>{
   if(!map.getSource('dem'))map.addSource('dem',DEM());

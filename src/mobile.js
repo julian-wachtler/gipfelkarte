@@ -1,6 +1,6 @@
 import {$} from './util.js';
 import {S,status,ui} from './state.js';
-import {geo,map,visible} from './map.js';
+import {awayFromHome,geo,goHome,map,visible} from './map.js';
 import {refresh} from './list.js';
 import {select} from './card.js';
 import {setRoutesGeo} from './routes.js';
@@ -95,6 +95,8 @@ $('#fSat').onclick=()=>$('#tSat').click();
 $('#f3d').onclick=()=>$('#t3d').click();
 $('#fN').onclick=()=>map.easeTo({bearing:0,duration:700});
 map.on('rotate',()=>{const b=map.getBearing();$('#fNi').style.transform=`rotate(${-b}deg)`;$('#fN').classList.toggle('on',Math.abs(b)>2)});
+$('#fHome').onclick=goHome;
+map.on('moveend',()=>$('#fHome').classList.toggle('on',awayFromHome()));
 MQ.addEventListener('change',layout);
 addEventListener('resize',()=>{if(isM()&&!$('#panel').classList.contains('drag'))setSnap(S.snap)});
 geo.on('error',()=>status(t('Standort nicht verfügbar (braucht https und Freigabe).')));

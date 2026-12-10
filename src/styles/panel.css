@@ -42,3 +42,4 @@ details.f[open]>div{display:grid;gap:12px;margin-top:8px}
 .list .bth{width:34px;height:34px;flex:none;border-radius:7px;background:center/cover var(--field)}
 .blist li button{grid-template-columns:34px minmax(0,1fr) auto}
 .blist .d{justify-self:center}
+.maplibregl-ctrl-group .home-ctrl{display:grid;place-items:center;color:#333}
