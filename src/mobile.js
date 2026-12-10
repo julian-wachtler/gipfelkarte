@@ -18,6 +18,7 @@ export function fitPad(){return isM()?{top:24,bottom:24,left:28,right:28}:{left:
 export function sheetH(){if(!isM())return 0;const c=$('#card');return c.classList.contains('show')?c.offsetHeight:$('#panel').classList.contains('under')?0:$('#panel').offsetHeight}
 export function updatePad(){
   const b=sheetH()+navH();document.documentElement.style.setProperty('--sheet',b+'px');
+  if(S.view==='quiz')return;   // das Quiz setzt seinen eigenen Kartenrand; setPadding würde zudem dessen Flug abbrechen
   map.setPadding(isM()?{top:$('#mtop').offsetHeight,bottom:b,left:0,right:0}:{top:0,bottom:0,left:0,right:0});
 }
 export function setSnap(s){
