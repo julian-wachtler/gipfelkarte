@@ -70,7 +70,7 @@ function render(){
 export function toggleRadar(on=!R.on){
   if(on===R.on)return;
   R.on=on;S.radar=on;document.body.classList.toggle('radarmode',on);
-  for(const b of document.querySelectorAll('#tRadar,#fRadar'))b.setAttribute('aria-pressed',on);
+  for(const b of document.querySelectorAll('.wxseg [data-tool=radar]'))b.setAttribute('aria-pressed',on);
   if(on){
     dispatchEvent(new CustomEvent('gk:tool',{detail:'radar'}));
     closeFilters();closeCard();
@@ -85,11 +85,8 @@ export function toggleRadar(on=!R.on){
 
 export function init(){
   map.on('style.load',layers);
-  for(const id of['#tRadar','#fRadar'])$(id).onclick=()=>toggleRadar();
-  $('#rvX').onclick=()=>toggleRadar(false);
   $('#rvT').oninput=e=>{play(false);show(+e.target.value)};
   $('#rvPlay').onclick=()=>play(!R.playing);
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&R.on&&!e.target.closest('input,textarea,select'))toggleRadar(false)});
-  addEventListener('gk:view',e=>{if(e.detail!=='map'&&R.on)toggleRadar(false)});
+  addEventListener('gk:view',e=>{if(e.detail!=='weather'&&R.on)toggleRadar(false)});
   addEventListener('gk:tool',e=>{if(e.detail!=='radar'&&R.on)toggleRadar(false)});
 }

@@ -447,5 +447,8 @@ export default {
 "Ein Gipfel aus den gefilterten":["Una cima tra quelle filtrate", "A peak from the filtered ones"],
 "Einstellungen":["Impostazioni", "Settings"],
 "Menü öffnen":["Apri menu", "Open menu"],
-"Tag":["Giorno", "Day"]
+"Tag":["Giorno", "Day"],
+"Sonne":["Sole", "Sun"],
+"Wetter":["Meteo", "Weather"],
+"Ansicht wählen":["Scegli la vista", "Choose view"]
 };

@@ -17,13 +17,13 @@ import {LOC,dec01,t as tx} from './i18n.js';
 /* ---------- Ansichten: Karte · Touren · Gipfelbuch ---------- */
 const PAGES={tours:'#pTours',book:'#pBook'};
 export function setView(v){
-  if(!['map','tours','book','quiz'].includes(v))v='map';
+  if(!['map','weather','tours','book','quiz'].includes(v))v='map';
   const was=S.view;S.view=v;document.body.dataset.view=v;
   for(const b of document.querySelectorAll('#appnav [role=tab]'))b.setAttribute('aria-selected',b.dataset.view===v);
   for(const[k,sel]of Object.entries(PAGES))$(sel).hidden=k!==v;
   if(PAGES[v]&&was!==v)$(PAGES[v]).scrollTop=0;
   renderViews();
-  if(v==='map')requestAnimationFrame(updatePad);
+  if(v==='map'||v==='weather')requestAnimationFrame(updatePad);
   if(was!==v)dispatchEvent(new CustomEvent('gk:view',{detail:v}));
 }
 /* Zähler an der Tab-Leiste und Inhalt der sichtbaren Seite */

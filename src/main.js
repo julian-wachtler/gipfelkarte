@@ -22,6 +22,7 @@ import {init as initSun} from './sunshade.js';
 import {init as initFar} from './farview.js';
 import {init as initRadar} from './radar.js';
 import {init as initOrbit} from './orbit.js';
+import {init as initWxTab} from './wxtab.js';
 import {status} from './state.js';
 import {t,translateDom} from './i18n.js';
 
@@ -40,6 +41,7 @@ initSun();
 initFar();
 initRadar();
 initOrbit();
+initWxTab();
 initControls();
 
 /* Offline: Service Worker nur im fertigen Build (im Dev-Server würde er alte Module ausliefern) */

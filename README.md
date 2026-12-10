@@ -58,6 +58,7 @@ src/dem.js            Geländemodell-Kacheln (Höhenabfragen)
 src/sunshade.js       Sonne & Schatten: Zeitregler, Schattenebene, Sonnenzeiten am Punkt
 src/farview.js        Weiteste Fernsicht vom Gipfel
 src/radar.js          Regenradar: Niederschlag der letzten 2 Stunden zum Abspielen
+src/wxtab.js          Haupt-Tab „Wetter“: schaltet zwischen Regenradar, Satellitenbild und Sonne & Schatten um
 src/orbit.js          Satellitenbild von heute (NASA), letzte 7 Tage zum Durchblättern
 src/terrainworker.js  Web Worker: Schattenkacheln, Sonnenzeiten, Fernsicht aus dem Geländemodell
 src/geo.js            Punkt-in-Polygon, Gemeinde- und Talzuordnung

@@ -113,7 +113,7 @@ function setPoint(ll){
 export function toggleSun(on=!SH.on){
   if(on===SH.on)return;
   SH.on=on;S.sun=on;document.body.classList.toggle('sunmode',on);
-  for(const b of document.querySelectorAll('#tSun,#fSun'))b.setAttribute('aria-pressed',on);
+  for(const b of document.querySelectorAll('.wxseg [data-tool=sun]'))b.setAttribute('aria-pressed',on);
   if(on){
     const n=romeNow();SH.iso=n.iso;SH.min=Math.round(n.min/STEP)*STEP%1440;
     dispatchEvent(new CustomEvent('gk:tool',{detail:'sun'}));
@@ -140,14 +140,11 @@ export function init(){
     const f=map.getLayer('peak-dot')&&map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:['peak-dot']})[0];
     setPoint(f?f.geometry.coordinates.slice(0,2):[e.lngLat.lng,e.lngLat.lat]);
   });
-  for(const id of['#tSun','#fSun'])$(id).onclick=()=>toggleSun();
-  $('#sunX').onclick=()=>toggleSun(false);
   /* beim Ziehen: Uhrzeit sofort, Schatten kurz danach */
   $('#sunT').oninput=e=>{play(false);SH.min=+e.target.value;render();clearTimeout(SH.deb);SH.deb=setTimeout(load,200)};
   $('#sunT').onchange=e=>{clearTimeout(SH.deb);setMin(+e.target.value)};
   $('#sunD').onchange=e=>{if(!e.target.value)return;SH.iso=e.target.value;render();load();if(SH.pt)pointQuery()};
   $('#sunPlay').onclick=()=>play(!SH.playing);
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&SH.on&&!e.target.closest('input,textarea,select'))toggleSun(false)});
-  addEventListener('gk:view',e=>{if(e.detail!=='map'&&SH.on)toggleSun(false)});
+  addEventListener('gk:view',e=>{if(e.detail!=='weather'&&SH.on)toggleSun(false)});
   addEventListener('gk:tool',e=>{if(e.detail!=='sun'&&SH.on)toggleSun(false)});
 }

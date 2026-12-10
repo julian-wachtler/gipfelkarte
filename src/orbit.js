@@ -71,7 +71,7 @@ async function load(){
 export function toggleOrbit(on=!O.on){
   if(on===O.on)return;
   O.on=on;S.orbit=on;document.body.classList.toggle('orbitmode',on);
-  for(const b of document.querySelectorAll('#tOrbit'))b.setAttribute('aria-pressed',on);
+  for(const b of document.querySelectorAll('.wxseg [data-tool=orbit]'))b.setAttribute('aria-pressed',on);
   if(on){
     dispatchEvent(new CustomEvent('gk:tool',{detail:'orbit'}));
     closeFilters();closeCard();
@@ -82,10 +82,7 @@ export function toggleOrbit(on=!O.on){
 
 export function init(){
   map.on('style.load',layers);
-  $('#tOrbit').onclick=()=>toggleOrbit();
-  $('#orX').onclick=()=>toggleOrbit(false);
   $('#orT').oninput=e=>show(sliderToIdx(+e.target.value));
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&O.on&&!e.target.closest('input,textarea,select'))toggleOrbit(false)});
-  addEventListener('gk:view',e=>{if(e.detail!=='map'&&O.on)toggleOrbit(false)});
+  addEventListener('gk:view',e=>{if(e.detail!=='weather'&&O.on)toggleOrbit(false)});
   addEventListener('gk:tool',e=>{if(e.detail!=='orbit'&&O.on)toggleOrbit(false)});
 }
