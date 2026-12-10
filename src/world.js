@@ -18,7 +18,7 @@ let pop=null;
 export async function showWorld(id,fly){
   const c=climbed[id];if(!c||c.lat==null)return;
   const {setView}=await import('./tours.js');
-  if(S.view!=='map')setView('map');
+  if(S.view!=='map'){setView('map');await new Promise(r=>setTimeout(r,120))}   // Ansichtswechsel setzt den Kartenrand neu und würde den Flug sonst abbrechen
   if(fly)map.flyTo({center:[c.lon,c.lat],zoom:12.5,pitch:ui.d3?60:0,duration:3200,essential:true});
   const url=photoUrl(id,await getPhoto(id));
   pop?.remove();
