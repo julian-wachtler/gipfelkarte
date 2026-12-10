@@ -95,6 +95,7 @@ map.addControl(geo,'top-right');
 map.addControl(new HomeControl(),'top-right');
 
 map.on('style.load',()=>{
+  map.setProjection({type:'globe'});   // weit herausgezoomt eine Kugel, beim Hineinzoomen fließend flach
   if(!map.getSource('dem'))map.addSource('dem',DEM());
   if(!map.getSource('hs'))map.addSource('hs',DEM());
   const firstSym=(map.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
@@ -111,7 +112,8 @@ map.on('style.load',()=>{
   map.addSource('mask',{type:'geojson',data:maskGeo});
   map.addSource('border',{type:'geojson',data:borderGeo});
   map.addSource('munis',{type:'geojson',data:muniGeo()});
-  map.addLayer({id:'mask',type:'fill',source:'mask',paint:{'fill-color':'#16201b','fill-opacity':ui.sat?0.45:0.32}},firstSym);
+  /* weit draußen (Globus) wäre die Abdunklung nur ein dunkles Rechteck über Europa: dort ausblenden */
+  map.addLayer({id:'mask',type:'fill',source:'mask',paint:{'fill-color':'#16201b','fill-opacity':['interpolate',['linear'],['zoom'],4.5,0,6.5,ui.sat?0.45:0.32]}},firstSym);
   map.addLayer({id:'tal-fill',type:'fill',source:'munis',filter:['==',['get','t'],ui.tal],paint:{'fill-color':'#d42a20','fill-opacity':0.08}},firstSym);
   map.addLayer({id:'tal-line',type:'line',source:'munis',filter:['==',['get','t'],ui.tal],paint:{'line-color':'#d42a20','line-width':1.2,'line-dasharray':[2,2]}},firstSym);
   map.addLayer({id:'border-case',type:'line',source:'border',paint:{'line-color':'#ffffff','line-width':5,'line-opacity':0.85}});
