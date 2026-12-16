@@ -13,14 +13,31 @@ export const map=new maplibregl.Map({container:'map',style:ui.sat?STYLES.sat:STY
   fitBoundsOptions:{padding:homePad()},
   pitch:ui.d3?45:0,maxPitch:78,minZoom:1,attributionControl:false,
   pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:150,maxTileCacheZoomLevels:6,renderWorldCopies:false});
+/* Beim Öffnen (v. a. als App vom Startbildschirm) ist das Fenster manchmal kurz noch winzig: Südtirol passt samt Rand nicht hinein,
+   MapLibre lässt die Startansicht dann still weg und die Karte bliebe beim herausgezoomten Globus. Sobald das Fenster groß genug ist,
+   nachholen – außer die Karte steht inzwischen schon über Südtirol (z. B. Flug zum Gipfel aus einem Link). */
+const outsideHome=()=>{const c=map.getCenter();return c.lng<BZB[0]||c.lng>BZB[2]||c.lat<BZB[1]||c.lat>BZB[3]};
+if(outsideHome()){
+  const retry=()=>{
+    if(!outsideHome())return map.off('resize',retry);
+    let cam;try{cam=map.cameraForBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad()})}catch{}
+    if(cam){map.off('resize',retry);map.jumpTo({...cam,pitch:ui.d3?45:0})}
+  };
+  map.on('resize',retry);
+}
 /* Gipfelpunkte: Größe nach Höhe, bei Zoom 8 und 13 (auch für Gipfel außerhalb Südtirols in world.js) */
 export const DOT_R8=['interpolate',['linear'],['get','ele'],500,1.5,3900,6],DOT_R13=['interpolate',['linear'],['get','ele'],500,4.5,3900,9];
 export const LABEL_SIZE=['interpolate',['linear'],['zoom'],8,10.5,13,13.5];
 /* zurück zur Startansicht über ganz Südtirol */
 export const goHome=()=>map.fitBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad(),pitch:ui.d3?45:0,bearing:0,duration:1600});
 /* Südtirol nicht mehr im Bild: Mitte außerhalb oder deutlich weiter herausgezoomt als die Startansicht */
-export const awayFromHome=()=>{const c=map.getCenter(),home=map.cameraForBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad()})?.zoom??7;
-  return map.getZoom()<home-1||c.lng<BZB[0]||c.lng>BZB[2]||c.lat<BZB[1]||c.lat>BZB[3]};
+/* Läuft bei jedem moveend: darf nie werfen. Mit offener Gipfelkarte (großer Kartenrand unten) passt Südtirol nicht mehr ins Bild;
+   die Globus-Projektion wirft dann in cameraForBounds statt undefined zu liefern – ein Fehler im moveend blockiert MapLibres Gesten dauerhaft.
+   Dann gilt der zuletzt berechnete Startzoom. */
+let homeZoom=7;
+export const awayFromHome=()=>{const c=map.getCenter();
+  try{homeZoom=map.cameraForBounds([[BZB[0],BZB[1]],[BZB[2],BZB[3]]],{padding:homePad()})?.zoom??homeZoom}catch{}
+  return map.getZoom()<homeZoom-1||c.lng<BZB[0]||c.lng>BZB[2]||c.lat<BZB[1]||c.lat>BZB[3]};
 class HomeControl{
   onAdd(){
     const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';

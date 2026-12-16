@@ -16,10 +16,18 @@ export const navH=()=>isM()?$('#appnav').offsetHeight:0;
 export const SNAP={peek:()=>$('#mhd').offsetHeight+24,half:()=>Math.round((innerHeight-navH())*0.5),full:()=>innerHeight-navH()-$('#mtop').offsetHeight-6};
 export function fitPad(){return isM()?{top:24,bottom:24,left:28,right:28}:{left:400,right:innerWidth>1100?400:40,top:60,bottom:60}}
 export function sheetH(){if(!isM())return 0;const c=$('#card');return c.classList.contains('show')?c.offsetHeight:$('#panel').classList.contains('under')?0:$('#panel').offsetHeight}
+/* Kartenrand, den Kopfzeile und Sheets gerade verdecken */
+export function mapPad(){return isM()?{top:$('#mtop').offsetHeight,bottom:sheetH()+navH(),left:0,right:0}:{top:0,bottom:0,left:0,right:0}}
+/* Ziel-Kartenrand eines Flugs: während des Flugs liefert map.getPadding() nur den Zwischenstand */
+let want=null;
+export const flyPad=()=>(want=mapPad());
 export function updatePad(){
   const b=sheetH()+navH();document.documentElement.style.setProperty('--sheet',b+'px');
   if(S.view==='quiz')return;   // das Quiz setzt seinen eigenen Kartenrand; setPadding würde zudem dessen Flug abbrechen
-  map.setPadding(isM()?{top:$('#mtop').offsetHeight,bottom:b,left:0,right:0}:{top:0,bottom:0,left:0,right:0});
+  /* setPadding ist ein jumpTo und bricht laufende Flüge ab (z. B. zum gerade angetippten Gipfel): nur bei echter Änderung,
+     im Flug gemessen am Ziel-Kartenrand */
+  const n=mapPad(),o=map.isMoving()&&want?want:map.getPadding();
+  if(['top','bottom','left','right'].some(k=>Math.round(n[k])!==Math.round(o[k]))){want=n;map.setPadding(n)}
 }
 export function setSnap(s){
   S.snap=s;const p=$('#panel');p.dataset.snap=s;if(S.peaks.length&&[t('Nach oben ziehen für die Liste'),t('Tippen für Details')].includes($('#mStat').textContent))refresh();

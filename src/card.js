@@ -14,7 +14,7 @@ import {altName,map,pname} from './map.js';
 import {LOC,dec,t} from './i18n.js';
 import {refresh} from './list.js';
 import {downloadGpx,findRoutes,renderRoutes,setRoutesGeo} from './routes.js';
-import {cardShown,closeCard,fitPad} from './mobile.js';
+import {cardShown,closeCard,fitPad,flyPad} from './mobile.js';
 import {delPhoto,getPhoto,photoUrl,putPhoto} from './photos.js';
 import {ASPECTS,PROBLEMS,bandKey,inBand} from './avalcalc.js';
 
@@ -29,7 +29,7 @@ export function select(id,fly){
   history.replaceState(history.state,'',peakUrl(location.href,p.id));
   if(map.getLayer('peak-sel'))map.setFilter('peak-sel',['==',['get','id'],p.id]);
   renderCard();refresh();cardShown(true);
-  if(fly)map.flyTo({center:[p.lon,p.lat],zoom:13.2,pitch:ui.d3?64:0,bearing:map.getBearing()+(Math.random()*60-30),duration:2600,essential:true});
+  if(fly)map.flyTo({center:[p.lon,p.lat],zoom:13.2,padding:flyPad(),pitch:ui.d3?64:0,bearing:map.getBearing()+(Math.random()*60-30),duration:2600,essential:true});
   loadWeather(p);
 }
 /* Sonnenauf-/untergang am Gipfel (freier Horizont, Höhe berücksichtigt) */
